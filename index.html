@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Flujo · Belén Patricio Contadora Pública</title>
+<meta name="description" content="Flujo de fondos simple para asalariados y monotributistas.">
+<meta name="theme-color" content="#70352D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-64.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Flujo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:'Montserrat';font-weight:400;font-display:swap;src:url(fonts/montserrat-400.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:500;font-display:swap;src:url(fonts/montserrat-500.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;font-display:swap;src:url(fonts/montserrat-600.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;font-display:swap;src:url(fonts/montserrat-700.woff2) format('woff2')}
+@font-face{font-family:'Bodoni Moda';font-weight:500;font-display:swap;src:url(fonts/bodoni-500.woff2) format('woff2')}
+@font-face{font-family:'Bodoni Moda';font-weight:600;font-display:swap;src:url(fonts/bodoni-600.woff2) format('woff2')}
+:root{
+  --terra:#70352D;--terra2:#8A4639;--terrad:#56271F;
+  --crema:#F7F1EC;--papel:#FFFCFA;--linea:#EADDD5;
+  --rosa:#D8B7AE;--rosac:#F2E5DF;
+  --tinta:#2B1D1A;--gris:#86746F;
+  --verde:#4D6A50;--verdec:#E3EBE1;--rojo:#9B2C1F;
+  --serif:'Bodoni Moda',Didot,'Times New Roman',serif;
+  --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--crema);color:var(--tinta);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body.onb{padding-bottom:0;background:var(--terra)}
+body.sh-open{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--terra)}
+.serif{font-family:var(--serif)}
+.lbl{font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gris)}
+.l-w{color:rgba(255,255,255,.72)}
+.wrap{padding:16px 16px 0;max-width:560px;margin:0 auto}
+
+/* Encabezado */
+.top{position:relative;overflow:hidden;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 28px 28px;
+  background:radial-gradient(120% 90% at 100% 0%,#8A4639 0%,#70352D 52%,#5C2A23 100%)}
+.top::before{content:'';position:absolute;right:-46px;top:6px;width:240px;height:176px;background:url(img/monograma-blanco.png) no-repeat center/contain;opacity:.07;pointer-events:none}
+.top>*{position:relative;max-width:528px;margin-left:auto;margin-right:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mono-img{height:30px;display:block}
+.quien{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:7px 8px 7px 13px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;max-width:60%}
+.quien span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quien svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.per.on{border-color:var(--terra);box-shadow:0 0 0 3px rgba(112,53,45,.08)}
+.per .ok{width:22px;height:22px;flex:none;fill:none;stroke:var(--terra);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mes-sw{display:flex;align-items:center;justify-content:center;gap:4px;margin:16px auto 4px}
+.mes-t{background:none;border:0;color:#fff;font-family:var(--serif);font-size:23px;font-weight:500;padding:6px 8px;min-width:200px}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;display:grid;place-items:center;flex:none;padding:0}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.saldo{text-align:center;margin-top:6px}
+.big{font-family:var(--serif);font-size:44px;line-height:1.05;font-weight:500;margin-top:6px;font-variant-numeric:lining-nums}
+.neg-w{color:#F6CFC6}
+.io{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid rgba(255,255,255,.18);padding-top:14px}
+.io>div{text-align:center}.io>div+div{border-left:1px solid rgba(255,255,255,.18)}
+.io b{display:block;font-size:17px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums}
+.top.chico{padding-bottom:22px}
+.top h1{font-family:var(--serif);font-weight:500;font-size:31px;margin:18px auto 4px;line-height:1.1}
+.top .sub{font-size:13px;opacity:.78;margin:0 auto;line-height:1.45}
+.top .mes-sw.izq{justify-content:flex-start;margin:12px auto 0}
+.top .mes-sw.izq .mes-t{font-size:18px;min-width:0}
+
+/* Tarjetas */
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:18px;padding:16px 16px 14px;margin-bottom:14px}
+.card>.lbl:first-child{display:block;margin-bottom:10px}
+.barra{height:8px;border-radius:8px;background:var(--rosac);overflow:hidden;margin-top:10px}
+.barra i{display:block;height:100%;background:var(--terra);border-radius:8px}
+.barra.fina{height:5px;margin-top:6px}
+.mono-n{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mono-n .serif{font-size:28px;font-weight:500}
+.mono-n small{color:var(--gris);font-size:13px}
+.card.alerta{border-color:var(--rosa);background:#FBF2EE}
+.card.alerta .nota{color:var(--terra);font-weight:500}
+.nota{font-size:12.5px;color:var(--gris);margin:10px 0 0;line-height:1.5}
+.cbar{margin:8px 0 13px}
+.cbar:last-child{margin-bottom:4px}
+.cbar-h{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.cbar-h b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cbar-h em{font-style:normal;color:var(--gris);font-size:12px;margin-left:6px}
+.sec-t{margin:22px 4px 4px;display:block}
+.dia{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);font-weight:600;margin:16px 4px 7px}
+.mov{display:flex;align-items:center;gap:12px;width:100%;background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:11px 12px;margin-bottom:8px;text-align:left}
+.ini{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:19px;font-weight:600;flex:none;background:var(--rosac);color:var(--terra)}
+.ini.in{background:var(--verdec);color:var(--verde)}
+.mt{flex:1;min-width:0}
+.mt b{display:block;font-weight:600;font-size:14px}
+.mt small{display:block;color:var(--gris);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.mm{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14.5px}
+.mm.in{color:var(--verde)}
+.vacio{text-align:center;color:var(--gris);padding:26px 18px;font-size:14px;line-height:1.55}
+.vacio .serif{font-size:23px;color:var(--terra);display:block;margin-bottom:6px}
+.demo-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--rosac);color:var(--terra);border-radius:14px;padding:10px 12px 10px 14px;font-size:12.5px;font-weight:500;margin-bottom:14px}
+.demo-strip button,.mini{border:0;background:var(--terra);color:#fff;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:600;white-space:nowrap}
+.inst{display:flex;gap:12px;align-items:center}
+.inst img{width:44px;height:44px;border-radius:12px;flex:none}
+.inst p{margin:0;font-size:13px;line-height:1.45;flex:1}
+.inst .x{border:0;background:none;color:var(--gris);font-size:22px;line-height:1;padding:4px}
+
+/* Flujo */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--papel);border:1px solid var(--linea);border-radius:16px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--serif);font-size:21px;font-weight:500;margin-top:5px;font-variant-numeric:lining-nums}
+.kpi b.neg,.neg{color:var(--rojo)}
+.chart svg{width:100%;height:auto;display:block}
+.leg{display:flex;gap:16px;font-size:12px;color:var(--gris);margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tabla{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tabla th{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);font-weight:600;text-align:right;padding:4px 4px 8px;border-bottom:1px solid var(--linea)}
+.tabla td{text-align:right;padding:10px 4px;border-bottom:1px solid var(--linea)}
+.tabla th:first-child,.tabla td:first-child{text-align:left;padding-left:2px}
+.tabla tbody tr{cursor:pointer}
+.tabla tr.cur td{background:var(--rosac)}
+.tabla tfoot td{font-weight:700;border-bottom:0;padding-top:12px}
+
+/* Informe */
+.res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.res3 div{background:var(--crema);border-radius:12px;padding:10px}
+.res3 b{display:block;font-size:13.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.res3 .lbl{font-size:9px;letter-spacing:.16em}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}
+.tog{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:28px;background:var(--linea);position:relative;flex:none;transition:.2s;margin:0;cursor:pointer}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.tog:checked{background:var(--terra)}
+.tog:checked::after{left:21px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.priv-n{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--gris);line-height:1.5;margin:6px 4px 0}
+.priv-n svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--terra);stroke-width:1.8;margin-top:1px}
+
+/* Controles */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chip{border:1px solid var(--linea);background:var(--papel);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:500}
+.chip.on{background:var(--terra);color:#fff;border-color:var(--terra)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--rosac);border-radius:12px;padding:4px;gap:4px;margin:8px 0 14px}
+.seg button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font-weight:600;font-size:13px;color:var(--terra)}
+.seg button.on{background:var(--terra);color:#fff;box-shadow:0 2px 6px rgba(112,53,45,.25)}
+.campo{display:block;margin-bottom:14px}
+.campo .lbl{display:block;margin-bottom:6px}
+.campo input,.campo select{width:100%;border:1px solid var(--linea);background:var(--papel);border-radius:12px;padding:12px 14px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none;min-height:48px}
+.campo select{background-image:linear-gradient(45deg,transparent 50%,var(--terra) 50%),linear-gradient(135deg,var(--terra) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.campo input:focus,.campo select:focus{border-color:var(--terra)}
+.btn{display:block;width:100%;border-radius:14px;padding:14px;font-weight:600;font-size:15px;border:1px solid transparent;text-align:center;text-decoration:none;margin-top:8px;letter-spacing:.01em}
+.btn.primary{background:var(--terra);color:#fff}
+.btn.primary:active{background:var(--terrad)}
+.btn.ghost{background:transparent;border-color:var(--linea);color:var(--terra)}
+.btn.peligro{color:var(--rojo)}
+.btn.texto{background:none;color:var(--terra);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:8px}
+.contadora{text-align:center}
+.c-logo{width:170px;margin:6px auto 6px;display:block}
+.contadora p{font-size:13px;color:var(--gris);line-height:1.5;margin:6px 0 6px}
+.ver{text-align:center;font-size:11px;color:var(--gris);margin:18px 0 6px;letter-spacing:.1em}
+
+/* Navegación */
+#nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,252,250,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--linea);display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+#nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--gris);padding:6px 0}
+#nav button.on{color:var(--terra)}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#nav .fab{width:60px;height:60px;border-radius:50%;background:var(--terra);color:#fff;margin:-28px auto 0;justify-content:center;box-shadow:0 8px 20px rgba(112,53,45,.35);border:4px solid var(--crema);padding:0}
+#nav .fab svg{width:26px;height:26px;stroke-width:2.2}
+body.onb #nav{display:none}
+
+/* Hoja de carga */
+.sh-bg{position:fixed;inset:0;background:rgba(43,29,26,.45);z-index:40;animation:fade .2s}
+.sh{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--crema);border-radius:24px 24px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));z-index:41;animation:up .26s cubic-bezier(.2,.8,.2,1);max-width:560px;margin:0 auto}
+.grab{width:42px;height:4px;border-radius:4px;background:var(--rosa);margin:4px auto 8px}
+.sh-h{display:flex;justify-content:space-between;align-items:center}
+.sh-h h2{font-family:var(--serif);font-size:24px;font-weight:500;margin:4px 0 6px;color:var(--terra)}
+.sh .ib{border-color:var(--linea);color:var(--tinta)}
+.sh.in .seg button.on,.sh.in .chip.on{background:var(--verde);border-color:var(--verde)}
+.monto{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--terra);padding:2px 2px 6px;margin:4px 0 16px}
+.sh.in .monto{border-color:var(--verde)}
+.monto span{font-family:var(--serif);font-size:30px;color:var(--terra)}
+.sh.in .monto span{color:var(--verde)}
+.monto input{border:0;background:transparent;font-family:var(--serif);font-size:40px;font-weight:500;width:100%;outline:none;color:var(--tinta);padding:0;min-width:0}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* Bienvenida */
+.onb-wrap{min-height:100vh;display:flex;flex-direction:column}
+.onb-top{background:var(--terra);padding:calc(42px + env(safe-area-inset-top)) 24px 40px;display:grid;place-items:center}
+.onb-logo{width:min(66vw,270px);display:block}
+.onb-body{background:var(--crema);border-radius:28px 28px 0 0;margin-top:-20px;padding:28px 22px calc(28px + env(safe-area-inset-bottom));flex:1}
+.onb-body>*{max-width:480px;margin-left:auto;margin-right:auto}
+.onb-body h1{font-family:var(--serif);font-size:34px;font-weight:500;line-height:1.1;color:var(--terra);margin:0 auto 10px}
+.onb-body>p{color:var(--gris);line-height:1.55;margin:0 auto 22px;font-size:14.5px}
+.opciones{display:grid;gap:10px;margin:8px auto 18px}
+.opt{border:1.5px solid var(--linea);background:var(--papel);border-radius:16px;padding:14px 16px;text-align:left}
+.opt b{display:block;font-size:15px;font-weight:600}
+.opt small{color:var(--gris);font-size:12.5px}
+.opt.on{border-color:var(--terra);box-shadow:0 0 0 3px rgba(112,53,45,.09)}
+.priv{text-align:center;font-size:12px;color:var(--gris);margin-top:16px}
+
+.dlg-wrap{position:fixed;inset:0;background:rgba(43,29,26,.5);z-index:70;display:grid;place-items:center;padding:24px;animation:fade .15s}
+.dlg{background:var(--crema);border-radius:20px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.dlg h3{font-family:var(--serif);font-weight:500;font-size:23px;color:var(--terra);margin:0 0 8px;line-height:1.15}
+.dlg p{font-size:14px;line-height:1.5;margin:0 0 16px}
+.dlg-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg-b .btn{margin-top:0}
+.btn.rojo{background:var(--rojo)}
+#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" aria-label="Secciones">
+  <button data-act="tab" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
+  <button data-act="tab" data-tab="flujo"><svg viewBox="0 0 24 24"><path d="M5 20v-8M10 20V5M15 20v-6M20 20V9"/></svg><span>Flujo</span></button>
+  <button class="fab" data-act="nuevo" aria-label="Anotar movimiento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-act="tab" data-tab="informe"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Informe</span></button>
+  <button data-act="tab" data-tab="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ajustes</span></button>
+</nav>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="f-restore" accept="application/json,.json" hidden>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ===== Configuración de la contadora (editable) ===== */
+const CONTADORA = {
+  nombre: 'Belén Patricio',
+  titulo: 'Contadora Pública',
+  instagram: 'belenpatricio.contadora',
+  whatsapp: '5492494026025',     // formato internacional: 54 9 + área sin 0 + número sin 15
+  telefono: '249 402-6025',      // cómo se muestra en el informe PDF
+  email: 'cmbpatricio@gmail.com'
+};
+const VERSION = '1.1';
+const KEY = 'bp-flujo-v2', KEY_V1 = 'bp-flujo-v1';
+
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+// p: 'a' = sólo asalariados, 'm' = sólo monotributistas, sin p = todos
+const CATS = {
+  in: [
+    {id:'sueldo', n:'Sueldo', p:'a'},
+    {id:'aguinaldo', n:'Aguinaldo', p:'a'},
+    {id:'extras', n:'Extras y bonos', p:'a'},
+    {id:'facturacion', n:'Facturación', p:'m'},
+    {id:'otros_in', n:'Otros ingresos'}
+  ],
+  out: [
+    {id:'vivienda', n:'Vivienda'},
+    {id:'servicios', n:'Servicios'},
+    {id:'super', n:'Supermercado'},
+    {id:'transporte', n:'Transporte'},
+    {id:'salud', n:'Salud'},
+    {id:'educacion', n:'Educación'},
+    {id:'tarjeta', n:'Tarjeta de crédito'},
+    {id:'prestamos', n:'Préstamos y cuotas'},
+    {id:'impuestos', n:'Impuestos y tasas'},
+    {id:'monotributo', n:'Monotributo', p:'m'},
+    {id:'ocio', n:'Ocio y salidas'},
+    {id:'ropa', n:'Ropa'},
+    {id:'otros_out', n:'Otros gastos'}
+  ]
+};
+
+/* ===== Utilidades ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = n => Math.round(n * 100) / 100;
+const pad = n => String(n).padStart(2, '0');
+const nf0 = new Intl.NumberFormat('es-AR', {style:'currency', currency:'ARS', minimumFractionDigits:0, maximumFractionDigits:0});
+const nf2 = new Intl.NumberFormat('es-AR', {style:'currency', currency:'ARS', minimumFractionDigits:2, maximumFractionDigits:2});
+const np0 = new Intl.NumberFormat('es-AR', {maximumFractionDigits:0});
+const ncmp = new Intl.NumberFormat('es-AR', {notation:'compact', maximumFractionDigits:1});
+const fmt = n => (Math.abs(n % 1) > 0.004 ? nf2 : nf0).format(n);
+const fmtP = n => np0.format(Math.round(n));
+const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const ymOf = iso => iso.slice(0, 7);
+const ymAdd = (ym, n) => { let [y, m] = ym.split('-').map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return `${y}-${pad(m)}`; };
+const ymName = ym => `${MESES[+ym.slice(5) - 1]} ${ym.slice(0, 4)}`;
+const ymShort = ym => `${MESES[+ym.slice(5) - 1].slice(0, 3)} ${ym.slice(2, 4)}`;
+const ymRange = (a, b) => { const r = []; let x = a; while (x <= b && r.length < 240) { r.push(x); x = ymAdd(x, 1); } return r; };
+const dmy = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ICON = {
+  izq: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  der: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pdf: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  wa: '<svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.1 1.6.8c-.2 1-1 1.6-2 1.5-3-.4-5.4-2.8-5.8-5.8-.1-1 .5-1.8 1.5-2l.8 1.6z"/></svg>'
+};
+
+function parseMonto(s) {
+  s = String(s ?? '').trim().replace(/[\s$]/g, '');
+  if (!s) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return isFinite(n) ? r2(n) : NaN;
+}
+function montoInput(n) {
+  if (!n) return '';
+  const [e, d] = r2(n).toFixed(2).split('.');
+  return e.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d !== '00' ? ',' + d : '');
+}
+function formatNumInput(e) {
+  const inp = e.target;
+  let raw = inp.value;
+  if (e.data === '.' || e.data === ',') {
+    const p = inp.selectionStart - 1;
+    if (raw[p] === '.' || raw[p] === ',') raw = raw.slice(0, p) + ',' + raw.slice(p + 1);
+  }
+  const v = raw.replace(/[^\d,]/g, '');
+  const i = v.indexOf(',');
+  let ent = i >= 0 ? v.slice(0, i) : v;
+  const dec = i >= 0 ? v.slice(i + 1).replace(/,/g, '').slice(0, 2) : null;
+  ent = ent.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  inp.value = (ent || (dec !== null ? '0' : '')) + (dec !== null ? ',' + dec : '');
+}
+
+/* ===== Datos (guardados sólo en este celular) ===== */
+// ST = {v:2, activo:id, personas:{id: {perfil, movs, ...}}}
+let MEM = null;
+function loadStore() {
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) return JSON.parse(s);
+    const viejo = localStorage.getItem(KEY_V1);   // datos de la versión 1.0 (una sola persona)
+    if (viejo) {
+      const id = uid(), st = {v: 2, activo: id, personas: {[id]: JSON.parse(viejo)}};
+      localStorage.setItem(KEY, JSON.stringify(st)); localStorage.removeItem(KEY_V1);
+      return st;
+    }
+  } catch (e) {}
+  return MEM || {v: 2, activo: null, personas: {}};
+}
+let ST = loadStore();
+if (!ST.personas[ST.activo]) ST.activo = Object.keys(ST.personas)[0] || null;
+let DB = ST.activo ? ST.personas[ST.activo] : null;
+let prevActivo = null;
+function persist() { if (DB && ST.activo) ST.personas[ST.activo] = DB; MEM = ST; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+const personas = () => Object.entries(ST.personas).map(([id, d]) => ({id, d})).sort((a, b) => (a.d.perfil.nombre || '').localeCompare(b.d.perfil.nombre || '', 'es'));
+function activar(id) { ST.activo = id; DB = ST.personas[id] || null; prevActivo = null; persist(); cur = ymOf(hoyISO()); tab = 'inicio'; pTipo = null; render(); scrollTo(0, 0); }
+function nuevaPersona(d, id = uid()) { ST.personas[id] = d; activar(id); }
+function irAlta() { prevActivo = ST.activo; ST.activo = null; DB = null; oTipo = 'asalariado'; render(); scrollTo(0, 0); }
+
+let cur = ymOf(hoyISO());
+let tab = 'inicio';
+let informe = {preset: 'mes', desde: ymAdd(ymOf(hoyISO()), -2), hasta: ymOf(hoyISO()), detalle: true};
+let oTipo = 'asalariado';
+let pTipo = null;
+let installEvt = null;
+let LOGO = null;
+const LOGO_RATIO = 375 / 571;
+
+const perfilLetra = () => DB.perfil.tipo === 'monotributista' ? 'm' : 'a';
+const catsVisibles = tipo => CATS[tipo].filter(c => !c.p || c.p === perfilLetra());
+function catName(id) { for (const t of ['in', 'out']) for (const c of CATS[t]) if (c.id === id) return c.n; return id || '—'; }
+function movsDe(a, b) { return DB.movs.filter(m => { const y = m.fecha.slice(0, 7); return y >= a && y <= b; }); }
+function totales(list) { let i = 0, g = 0; for (const m of list) { if (m.tipo === 'in') i += m.monto; else g += m.monto; } return {i: r2(i), g: r2(g), s: r2(i - g)}; }
+function porCat(list, tipo) {
+  const o = {};
+  for (const m of list) if (m.tipo === tipo) o[m.cat] = (o[m.cat] || 0) + m.monto;
+  return Object.entries(o).map(([c, v]) => ({c, v: r2(v)})).sort((a, b) => b.v - a.v);
+}
+const fact12 = ym => r2(movsDe(ymAdd(ym, -11), ym).filter(m => m.tipo === 'in' && m.cat === 'facturacion').reduce((a, m) => a + m.monto, 0));
+const ordenar = (l, asc) => [...l].sort((a, b) => (asc ? 1 : -1) * (a.fecha.localeCompare(b.fecha) || (a.creado || 0) - (b.creado || 0)));
+const waLink = texto => `https://wa.me/${CONTADORA.whatsapp}?text=${encodeURIComponent(texto)}`;
+const waBoton = (texto, etiqueta, clase = 'btn ghost') => CONTADORA.whatsapp ? `<a class="${clase}" href="${waLink(texto)}" target="_blank" rel="noopener">${ICON.wa}${etiqueta}</a>` : '';
+const mailLink = () => `mailto:${CONTADORA.email}?subject=${encodeURIComponent('Consulta desde Mi Flujo')}`;
+const nombreCorto = () => (DB.perfil.nombre || '').trim().split(/\s+/)[0] || '';
+
+/* ===== Vistas ===== */
+function mesSwitch(clase = '') {
+  return `<div class="mes-sw ${clase}"><button class="ib" data-act="mes" data-d="-1" aria-label="Mes anterior">${ICON.izq}</button><button class="mes-t" data-act="mes-hoy">${ymName(cur)}</button><button class="ib" data-act="mes" data-d="1" aria-label="Mes siguiente">${ICON.der}</button></div>`;
+}
+function topbar() {
+  return `<div class="topbar"><img class="mono-img" src="img/monograma-blanco.png" alt="Belén Patricio"><button class="quien" data-act="personas" aria-label="Cambiar de persona"><span>${DB.demo ? 'Ejemplo' : esc(nombreCorto() || 'Mi flujo')}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></div>`;
+}
+function demoStrip() {
+  return DB.demo ? `<div class="demo-strip"><span>Estás viendo datos de ejemplo</span><button data-act="salir-demo">Usar mis datos</button></div>` : '';
+}
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+function instalarCard() {
+  if (standalone() || ST.ocultarInstalar || DB.demo) return '';
+  if (installEvt) return `<section class="card inst"><img src="icons/icon-192.png" alt=""><p><b>Instalá la app</b><br>Tenela en tu pantalla de inicio, como cualquier app.</p><button class="mini" data-act="instalar">Instalar</button><button class="x" data-act="ocultar-inst" aria-label="Ocultar">×</button></section>`;
+  if (isIOS()) return `<section class="card inst"><img src="icons/icon-192.png" alt=""><p><b>Instalala en tu iPhone</b><br>Tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.</p><button class="x" data-act="ocultar-inst" aria-label="Ocultar">×</button></section>`;
+  return '';
+}
+
+function vInicio() {
+  const list = movsDe(cur, cur), t = totales(list), P = DB.perfil;
+  let mono = '';
+  if (P.tipo === 'monotributista') {
+    const f = fact12(cur);
+    if (P.tope > 0) {
+      const pct = f / P.tope * 100;
+      const msg = pct >= 100 ? 'Superaste el tope de tu categoría. Hablalo cuanto antes con tu contadora.'
+        : pct >= 80 ? 'Estás cerca del tope de tu categoría. Conviene revisarlo con tu contadora.'
+        : `Te quedan ${fmt(Math.max(0, P.tope - f))} hasta el tope${P.categoria ? ' de la categoría ' + esc(P.categoria) : ''}.`;
+      mono = `<section class="card${pct >= 80 ? ' alerta' : ''}"><span class="lbl">Facturación · últimos 12 meses</span>
+        <div class="mono-n"><span class="serif">${fmt(f)}</span><small>de ${fmt(P.tope)} · ${pct.toFixed(0)}%</small></div>
+        <div class="barra"><i style="width:${Math.min(100, pct).toFixed(1)}%"></i></div><p class="nota">${msg}</p>${pct >= 80 ? waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Mi Flujo y estoy cerca del tope de mi categoría de monotributo. ¿Lo podemos revisar?`, 'Consultar por WhatsApp') : ''}</section>`;
+    } else {
+      mono = `<section class="card"><span class="lbl">Facturación · últimos 12 meses</span><div class="mono-n"><span class="serif">${fmt(f)}</span></div>
+        <p class="nota">Cargá el tope anual de tu categoría en <a href="#" data-act="tab" data-tab="ajustes">Ajustes</a> y te avisamos cuando te acerques.</p></section>`;
+    }
+  }
+  const cats = porCat(list, 'out'), max = cats[0]?.v || 1;
+  const catsHtml = cats.length ? `<section class="card"><span class="lbl">Gastos por categoría</span>${cats.map(c => `
+    <div class="cbar"><div class="cbar-h"><span>${esc(catName(c.c))}<em>${t.g ? Math.round(c.v / t.g * 100) : 0}%</em></span><b>${fmt(c.v)}</b></div><div class="barra fina"><i style="width:${(c.v / max * 100).toFixed(1)}%"></i></div></div>`).join('')}</section>` : '';
+  let movs = '', last = '';
+  for (const m of ordenar(list, false)) {
+    if (m.fecha !== last) { const d = new Date(+m.fecha.slice(0, 4), +m.fecha.slice(5, 7) - 1, +m.fecha.slice(8)); movs += `<div class="dia">${DIAS[d.getDay()]} ${d.getDate()}</div>`; last = m.fecha; }
+    movs += `<button class="mov" data-act="edit" data-id="${m.id}"><span class="ini ${m.tipo}">${esc(catName(m.cat)[0])}</span><span class="mt"><b>${esc(catName(m.cat))}</b>${m.nota ? `<small>${esc(m.nota)}</small>` : ''}</span><span class="mm ${m.tipo}">${m.tipo === 'in' ? '+' : '−'} ${fmt(m.monto)}</span></button>`;
+  }
+  if (!list.length) movs = `<div class="vacio"><span class="serif">Nada anotado en ${MESES[+cur.slice(5) - 1].toLowerCase()}</span>Tocá el <b>+</b> para cargar tu primer gasto o ingreso del mes.</div>`;
+  return `<header class="top">${topbar()}${mesSwitch()}
+    <div class="saldo"><div class="lbl l-w">Saldo del mes</div><div class="big${t.s < 0 ? ' neg-w' : ''}">${fmt(t.s)}</div></div>
+    <div class="io"><div><span class="lbl l-w">Ingresos</span><b>${fmt(t.i)}</b></div><div><span class="lbl l-w">Gastos</span><b>${fmt(t.g)}</b></div></div></header>
+    <main class="wrap">${demoStrip()}${instalarCard()}${mono}${catsHtml}<span class="lbl sec-t">Movimientos</span>${movs}</main>`;
+}
+
+function chartSVG(data) {
+  const W = 340, H = 168, pl = 4, pr = 4, pt = 14, pb = 22, iw = W - pl - pr, ih = H - pt - pb;
+  const max = Math.max(1, ...data.map(d => Math.max(d.i, d.g)));
+  const gw = iw / data.length, bw = Math.min(9, gw * 0.32);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos y gastos por mes">`;
+  [0.5, 1].forEach(f => { const y = (pt + ih * (1 - f)).toFixed(1); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#EADDD5" stroke-dasharray="2 3"/>` + (f === 1 ? `<text x="${pl}" y="${y - 4}" font-size="8" fill="#86746F">$ ${ncmp.format(max)}</text>` : ''); });
+  s += `<line x1="${pl}" x2="${W - pr}" y1="${pt + ih}" y2="${pt + ih}" stroke="#D8B7AE"/>`;
+  data.forEach((d, k) => {
+    const cx = pl + gw * k + gw / 2, hi = ih * d.i / max, hg = ih * d.g / max, on = d.ym === cur;
+    if (on) s += `<rect x="${(cx - gw / 2 + 1).toFixed(1)}" y="${pt - 4}" width="${(gw - 2).toFixed(1)}" height="${ih + 4}" rx="5" fill="#F2E5DF"/>`;
+    s += `<rect x="${(cx - bw - 1).toFixed(1)}" y="${(pt + ih - hi).toFixed(1)}" width="${bw.toFixed(1)}" height="${hi.toFixed(1)}" rx="2" fill="#4D6A50"/>`;
+    s += `<rect x="${(cx + 1).toFixed(1)}" y="${(pt + ih - hg).toFixed(1)}" width="${bw.toFixed(1)}" height="${hg.toFixed(1)}" rx="2" fill="#70352D"/>`;
+    s += `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="8.5" fill="${on ? '#70352D' : '#86746F'}" font-weight="${on ? 700 : 500}">${MESES[+d.ym.slice(5) - 1].slice(0, 3)}</text>`;
+  });
+  return s + '</svg>';
+}
+
+function vFlujo() {
+  const meses = ymRange(ymAdd(cur, -11), cur);
+  const data = meses.map(ym => ({ym, ...totales(movsDe(ym, ym))}));
+  const T = totales(movsDe(meses[0], cur));
+  const conDatos = data.filter(d => d.i || d.g).length || 1;
+  const rows = data.slice().reverse().map(d => `<tr class="${d.ym === cur ? 'cur' : ''}" data-act="ir-mes" data-ym="${d.ym}"><td>${ymShort(d.ym)}</td><td>${fmtP(d.i)}</td><td>${fmtP(d.g)}</td><td class="${d.s < 0 ? 'neg' : ''}">${fmtP(d.s)}</td></tr>`).join('');
+  return `<header class="top chico">${topbar()}<h1>Flujo de fondos</h1><p class="sub">Los últimos 12 meses hasta ${ymName(cur).toLowerCase()}.</p>${mesSwitch('izq')}</header>
+  <main class="wrap">${demoStrip()}
+    <div class="kpis">
+      <div class="kpi"><span class="lbl">Ingresos</span><b>${fmt(T.i)}</b></div>
+      <div class="kpi"><span class="lbl">Gastos</span><b>${fmt(T.g)}</b></div>
+      <div class="kpi"><span class="lbl">Ahorro</span><b class="${T.s < 0 ? 'neg' : ''}">${fmt(T.s)}</b></div>
+      <div class="kpi"><span class="lbl">Gasto promedio</span><b>${fmt(Math.round(T.g / conDatos))}</b></div>
+    </div>
+    <section class="card chart"><span class="lbl">Mes a mes</span>${chartSVG(data)}<div class="leg"><span><i style="background:#4D6A50"></i>Ingresos</span><span><i style="background:#70352D"></i>Gastos</span></div></section>
+    <section class="card"><span class="lbl">Detalle por mes · en pesos</span>
+      <table class="tabla"><thead><tr><th>Mes</th><th>Ingresos</th><th>Gastos</th><th>Saldo</th></tr></thead><tbody>${rows}</tbody>
+      <tfoot><tr><td>Total</td><td>${fmtP(T.i)}</td><td>${fmtP(T.g)}</td><td class="${T.s < 0 ? 'neg' : ''}">${fmtP(T.s)}</td></tr></tfoot></table>
+      <p class="nota">Tocá un mes para ver sus movimientos.</p></section></main>`;
+}
+
+const PRESETS = [['mes', 'Este mes'], ['ant', 'Mes anterior'], ['3', 'Últimos 3 meses'], ['6', 'Últimos 6 meses'], ['12', 'Últimos 12 meses'], ['anio', 'Este año'], ['pers', 'Elegir meses']];
+function rangoInforme() {
+  const h = ymOf(hoyISO());
+  switch (informe.preset) {
+    case 'ant': { const a = ymAdd(h, -1); return [a, a]; }
+    case '3': return [ymAdd(h, -2), h];
+    case '6': return [ymAdd(h, -5), h];
+    case '12': return [ymAdd(h, -11), h];
+    case 'anio': return [h.slice(0, 4) + '-01', h];
+    case 'pers': { let a = informe.desde, b = informe.hasta; if (a > b) [a, b] = [b, a]; return [a, b]; }
+    default: return [h, h];
+  }
+}
+const periodoTxt = (a, b) => a === b ? ymName(a) : `${ymName(a)} a ${ymName(b)}`;
+function vInforme() {
+  const [a, b] = rangoInforme(), list = movsDe(a, b), t = totales(list);
+  const h = ymOf(hoyISO());
+  const primero = DB.movs.reduce((m, x) => x.fecha.slice(0, 7) < m ? x.fecha.slice(0, 7) : m, ymAdd(h, -23));
+  const opts = sel => ymRange(primero, h).reverse().map(ym => `<option value="${ym}"${ym === sel ? ' selected' : ''}>${ymName(ym)}</option>`).join('');
+  return `<header class="top chico">${topbar()}<h1>Informe para tu contadora</h1><p class="sub">Armá un PDF con tus números y mandáselo por WhatsApp o mail.</p></header>
+  <main class="wrap">${demoStrip()}
+    <section class="card"><span class="lbl">Período</span>
+      <div class="chips">${PRESETS.map(([v, n]) => `<button class="chip${informe.preset === v ? ' on' : ''}" data-act="preset" data-v="${v}">${n}</button>`).join('')}</div>
+      ${informe.preset === 'pers' ? `<div class="dos"><label class="campo"><span class="lbl">Desde</span><select id="i-desde">${opts(informe.desde)}</select></label><label class="campo"><span class="lbl">Hasta</span><select id="i-hasta">${opts(informe.hasta)}</select></label></div>` : ''}
+      <label class="sw"><span>Incluir el detalle de cada movimiento</span><input type="checkbox" class="tog" id="i-det"${informe.detalle ? ' checked' : ''}></label>
+    </section>
+    <section class="card"><span class="lbl">Vista previa</span>
+      <div class="serif" style="font-size:21px;color:var(--terra)">${periodoTxt(a, b)}</div>
+      <div class="res3"><div><span class="lbl">Ingresos</span><b>${fmt(t.i)}</b></div><div><span class="lbl">Gastos</span><b>${fmt(t.g)}</b></div><div><span class="lbl">Saldo</span><b class="${t.s < 0 ? 'neg' : ''}">${fmt(t.s)}</b></div></div>
+      <p class="nota">${list.length} movimiento${list.length === 1 ? '' : 's'} en el período.</p>
+      <button class="btn primary" data-act="pdf"${list.length ? '' : ' disabled style="opacity:.5"'}>${ICON.share}Generar PDF y enviar</button>
+      <button class="btn ghost" data-act="csv"${list.length ? '' : ' disabled style="opacity:.5"'}>Planilla para Excel</button>
+    </section>
+    ${CONTADORA.whatsapp ? `<section class="card"><span class="lbl">¿Querés una mano?</span><p class="nota" style="margin-top:0">${esc(CONTADORA.nombre)} puede revisar tus números y ayudarte a ordenar tus gastos, tu monotributo o tus impuestos.</p>${waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Mi Flujo y quería hacerte una consulta.`, 'Escribile por WhatsApp', 'btn primary')}${CONTADORA.email ? `<a class="btn ghost" href="${mailLink()}">Mandale un mail</a>` : ''}</section>` : ''}
+    <div class="priv-n">${ICON.lock}<span>El informe se arma en tu celular. Tus datos no se suben a ningún servidor: sólo los ve quien reciba el archivo.</span></div>
+  </main>`;
+}
+
+function vAjustes() {
+  const P = DB.perfil;
+  if (!pTipo) pTipo = P.tipo;
+  const cats = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'].map(c => `<option${P.categoria === c ? ' selected' : ''}>${c}</option>`).join('');
+  return `<header class="top chico">${topbar()}<h1>Ajustes</h1><p class="sub">Tus datos, copias de seguridad y contacto.</p></header>
+  <main class="wrap">${demoStrip()}
+    <section class="card"><span class="lbl">Tus datos</span>
+      <label class="campo"><span class="lbl">Nombre</span><input id="p-nombre" autocomplete="name" value="${esc(P.nombre)}"></label>
+      <label class="campo"><span class="lbl">CUIT / CUIL (opcional)</span><input id="p-cuit" inputmode="numeric" value="${esc(P.cuit || '')}" placeholder="Ej: 20-12345678-9"></label>
+      <span class="lbl">Cómo trabajás</span>
+      <div class="seg"><button class="${pTipo === 'asalariado' ? 'on' : ''}" data-act="p-tipo" data-v="asalariado">Relación de dependencia</button><button class="${pTipo === 'monotributista' ? 'on' : ''}" data-act="p-tipo" data-v="monotributista">Monotributista</button></div>
+      <div id="p-mono"${pTipo === 'monotributista' ? '' : ' hidden'}>
+        <label class="campo"><span class="lbl">Categoría</span><select id="p-cat"><option value="">Sin indicar</option>${cats}</select></label>
+        <label class="campo"><span class="lbl">Tope anual de facturación</span><input id="p-tope" class="num" inputmode="decimal" value="${montoInput(P.tope)}" placeholder="Consultalo con tu contadora"></label>
+        <p class="nota" style="margin-top:-4px">Lo usamos para avisarte cuando tu facturación de los últimos 12 meses se acerca al límite.</p>
+      </div>
+      <button class="btn primary" data-act="guardar-perfil">Guardar cambios</button>
+    </section>
+    ${installEvt && !standalone() ? `<section class="card"><span class="lbl">App</span><button class="btn primary" data-act="instalar">Instalar en este celular</button></section>` : ''}
+    <section class="card"><span class="lbl">Personas en este celular</span>
+      <p class="nota" style="margin-top:0">Cada persona tiene sus propios movimientos e informes. ${personas().length === 1 ? 'Por ahora hay una sola.' : 'Hay ' + personas().length + ' cargadas.'}</p>
+      <button class="btn primary" data-act="personas">Cambiar de persona</button>
+      <button class="btn ghost" data-act="alta">Agregar persona</button>
+    </section>
+    <section class="card"><span class="lbl">Copia de seguridad</span>
+      <p class="nota" style="margin-top:0">Los datos viven sólo en este celular. Guardá una copia cada tanto: sirve si cambiás de teléfono, si se borran los datos del navegador o para pasarle tus movimientos a tu contadora.</p>
+      <button class="btn ghost" data-act="backup">Guardar copia de ${esc(nombreCorto() || 'esta persona')}</button>
+      <button class="btn ghost" data-act="restore">Importar una copia</button>
+    </section>
+    <section class="card contadora"><img class="c-logo" src="img/logo-terra.png" alt="Belén Patricio · Contadora Pública">
+      <p>¿Dudas con tus números, tu categoría o tus impuestos? Escribile a tu contadora.</p>
+      ${waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Mi Flujo y quería hacerte una consulta.`, 'Escribile por WhatsApp', 'btn primary')}
+      ${CONTADORA.email ? `<a class="btn ghost" href="${mailLink()}">${esc(CONTADORA.email)}</a>` : ''}
+      ${CONTADORA.instagram ? `<a class="btn ghost" href="https://instagram.com/${CONTADORA.instagram}" target="_blank" rel="noopener">@${CONTADORA.instagram}</a>` : ''}
+    </section>
+    <button class="btn texto peligro" data-act="borrar-persona">Borrar a ${esc(P.nombre || 'esta persona')} de este celular</button>
+    <div class="ver">MI FLUJO · VERSIÓN ${VERSION}</div>
+  </main>`;
+}
+
+function vBienvenida() {
+  const alta = personas().length > 0, hayDemo = personas().some(x => x.d.demo);
+  return `<div class="onb-wrap"><div class="onb-top"><img class="onb-logo" src="img/logo-blanco.png" alt="Belén Patricio · Contadora Pública"></div>
+  <div class="onb-body">
+    ${alta ? `<h1>Agregar persona</h1>
+    <p>Cada persona tiene sus propios movimientos e informes. Después pasás de una a otra tocando el nombre arriba a la derecha.</p>` : `<h1>Tu flujo de fondos,<br>simple.</h1>
+    <p>Anotá lo que entra y lo que sale, mirá cómo vienen tus meses y mandale el informe a tu contadora con un toque.</p>`}
+    <label class="campo"><span class="lbl">Tu nombre</span><input id="o-nombre" autocomplete="name" placeholder="Nombre y apellido"></label>
+    <span class="lbl">¿Cómo trabajás?</span>
+    <div class="opciones">
+      <button class="opt${oTipo === 'asalariado' ? ' on' : ''}" data-act="o-tipo" data-v="asalariado"><b>En relación de dependencia</b><small>Cobro un sueldo</small></button>
+      <button class="opt${oTipo === 'monotributista' ? ' on' : ''}" data-act="o-tipo" data-v="monotributista"><b>Monotributista</b><small>Facturo por mi cuenta</small></button>
+    </div>
+    <button class="btn primary" data-act="o-empezar">${alta ? 'Agregar' : 'Empezar'}</button>
+    <button class="btn ghost" data-act="restore">Tengo una copia de seguridad</button>
+    ${alta ? '<button class="btn texto" data-act="o-cancelar">Cancelar</button>' : ''}
+    ${hayDemo ? '' : '<button class="btn texto" data-act="o-demo">Ver con datos de ejemplo</button>'}
+    <p class="priv">Los datos quedan guardados sólo en este celular.</p>
+  </div></div>`;
+}
+
+function render() {
+  if (!DB) { document.body.classList.add('onb'); $('#app').innerHTML = vBienvenida(); return; }
+  document.body.classList.remove('onb');
+  $('#app').innerHTML = ({inicio: vInicio, flujo: vFlujo, informe: vInforme, ajustes: vAjustes}[tab])();
+  document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+}
+
+/* ===== Hoja para cargar / editar ===== */
+let sh = null;
+function openSheet(m) {
+  sh = {id: m?.id || null, tipo: m?.tipo || 'out', cat: m?.cat || null};
+  const fecha = m?.fecha || (cur === ymOf(hoyISO()) ? hoyISO() : cur + '-01');
+  $('#sheet').innerHTML = `<div class="sh-bg" data-sh="cerrar"></div>
+  <div class="sh" role="dialog" aria-modal="true" aria-label="${m ? 'Editar' : 'Nuevo'} movimiento">
+    <div class="grab"></div>
+    <div class="sh-h"><h2>${m ? 'Editar movimiento' : 'Nuevo movimiento'}</h2><button class="ib" data-sh="cerrar" aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="seg"><button data-sh="tipo" data-v="out">Gasto</button><button data-sh="tipo" data-v="in">Ingreso</button></div>
+    <label class="monto"><span>$</span><input id="sh-monto" class="num" inputmode="decimal" placeholder="0" autocomplete="off" value="${m ? montoInput(m.monto) : ''}" aria-label="Monto"></label>
+    <span class="lbl">Categoría</span>
+    <div class="chips" id="sh-chips"></div>
+    <label class="campo"><span class="lbl">Fecha</span><input type="date" id="sh-fecha" value="${fecha}"></label>
+    <label class="campo"><span class="lbl">Detalle (opcional)</span><input id="sh-nota" maxlength="80" placeholder="Ej: alquiler de diciembre" value="${esc(m?.nota || '')}"></label>
+    <button class="btn primary" data-sh="guardar">Guardar</button>
+    ${m ? '<button class="btn ghost peligro" data-sh="borrar">Eliminar</button>' : ''}
+  </div>`;
+  document.body.classList.add('sh-open');
+  pintarSheet();
+  if (!m) setTimeout(() => $('#sh-monto')?.focus(), 280);
+}
+function pintarSheet() {
+  const box = $('.sh'); if (!box) return;
+  box.classList.toggle('in', sh.tipo === 'in');
+  box.querySelectorAll('[data-sh="tipo"]').forEach(b => b.classList.toggle('on', b.dataset.v === sh.tipo));
+  let lista = catsVisibles(sh.tipo);
+  const todas = CATS[sh.tipo];
+  if (sh.cat && !lista.some(c => c.id === sh.cat)) { const c = todas.find(c => c.id === sh.cat); if (c) lista = [...lista, c]; else sh.cat = null; }
+  if (!todas.some(c => c.id === sh.cat)) sh.cat = null;
+  $('#sh-chips').innerHTML = lista.map(c => `<button class="chip${c.id === sh.cat ? ' on' : ''}" data-sh="cat" data-v="${c.id}">${c.n}</button>`).join('');
+}
+function cerrarSheet() { $('#sheet').innerHTML = ''; document.body.classList.remove('sh-open'); sh = null; }
+function abrirPersonas() {
+  sh = {personas: true};
+  const check = '<svg class="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  $('#sheet').innerHTML = `<div class="sh-bg" data-sh="cerrar"></div>
+  <div class="sh" role="dialog" aria-modal="true" aria-label="Personas">
+    <div class="grab"></div>
+    <div class="sh-h"><h2>¿Quién usa la app?</h2><button class="ib" data-sh="cerrar" aria-label="Cerrar">${ICON.x}</button></div>
+    <p class="nota" style="margin:0 0 14px">Cada persona tiene sus propios movimientos e informes.</p>
+    ${personas().map(({id, d}) => `<button class="mov per${id === ST.activo ? ' on' : ''}" data-act="activar" data-id="${id}">
+      <span class="ini">${esc((d.perfil.nombre || '?')[0].toUpperCase())}</span>
+      <span class="mt"><b>${esc(d.perfil.nombre || 'Sin nombre')}</b><small>${d.demo ? 'Datos de ejemplo' : d.perfil.tipo === 'monotributista' ? 'Monotributista' : 'Relación de dependencia'} · ${d.movs.length} movimiento${d.movs.length === 1 ? '' : 's'}</small></span>
+      ${id === ST.activo ? check : ''}</button>`).join('')}
+    <button class="btn primary" data-act="alta">Agregar persona</button>
+    <button class="btn ghost" data-act="restore">Importar una copia</button>
+  </div>`;
+  document.body.classList.add('sh-open');
+}
+function guardarMov() {
+  const monto = parseMonto($('#sh-monto').value);
+  const fecha = $('#sh-fecha').value;
+  if (!(monto > 0)) { toast('Ingresá un monto'); $('#sh-monto').focus(); return; }
+  if (!sh.cat) { toast('Elegí una categoría'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) { toast('Revisá la fecha'); return; }
+  const nota = $('#sh-nota').value.trim().slice(0, 80);
+  if (sh.id) Object.assign(DB.movs.find(x => x.id === sh.id), {tipo: sh.tipo, monto, cat: sh.cat, fecha, nota});
+  else DB.movs.push({id: uid(), tipo: sh.tipo, monto, cat: sh.cat, fecha, nota, creado: Date.now()});
+  persist();
+  const nuevo = !sh.id;
+  cerrarSheet();
+  cur = ymOf(fecha);
+  if (tab !== 'inicio' && nuevo) tab = 'inicio';
+  render();
+  toast(nuevo ? 'Anotado' : 'Cambios guardados');
+}
+
+/* ===== Informe PDF ===== */
+function crearPDF(desde, hasta, conDetalle) {
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit: 'mm', format: 'a4', compress: true});
+  const W = 210, H = 297, M = 16, CW = W - 2 * M;
+  const C = {terra: [112, 53, 45], tinta: [43, 29, 26], gris: [134, 116, 111], linea: [234, 221, 213], crema: [247, 241, 236], zebra: [251, 247, 244], verde: [77, 106, 80], rojo: [155, 44, 31], blanco: [255, 255, 255]};
+  const P = DB.perfil, meses = ymRange(desde, hasta), list = movsDe(desde, hasta), t = totales(list);
+  const fm = n => fmt(n).replace(/ /g, ' ');
+  const fc = c => doc.setTextColor(...c);
+  const track = (s, x, y, cs, align) => { const w = doc.getTextWidth(s) + cs * (s.length - 1); const x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x; doc.text(s, x0, y, {charSpace: cs}); };
+  let y = 0;
+  const need = h => { if (y + h > H - 20) { doc.addPage(); y = 20; } };
+
+  // Encabezado
+  doc.setFillColor(...C.terra); doc.rect(0, 0, W, 48, 'F');
+  if (LOGO) { const lw = 42, lh = lw * LOGO_RATIO; doc.addImage(LOGO, 'PNG', M, (48 - lh) / 2, lw, lh); }
+  fc(C.blanco); doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+  track('INFORME DE FLUJO DE FONDOS', W - M, 15, 0.8, 'right');
+  doc.setFont('times', 'bold'); doc.setFontSize(18); doc.text(periodoTxt(desde, hasta), W - M, 24.5, {align: 'right'});
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  doc.text((P.nombre || 'Sin nombre') + (P.cuit ? '  ·  CUIT/CUIL ' + P.cuit : ''), W - M, 32, {align: 'right'});
+  doc.text(P.tipo === 'monotributista' ? 'Monotributista' + (P.categoria ? '  ·  Categoría ' + P.categoria : '') : 'Relación de dependencia', W - M, 37, {align: 'right'});
+  doc.setFontSize(7.5); fc([236, 214, 207]); doc.text('Emitido el ' + dmy(hoyISO()), W - M, 42.5, {align: 'right'});
+  y = 58;
+
+  // Resumen
+  const cajas = [['Ingresos', t.i, C.verde], ['Gastos', t.g, C.terra], ['Saldo del período', t.s, t.s < 0 ? C.rojo : C.tinta], ['Promedio de gastos', Math.round(t.g / meses.length), C.tinta]];
+  const bw = (CW - 12) / 4;
+  cajas.forEach((b, i) => {
+    const x = M + i * (bw + 4);
+    doc.setFillColor(...C.crema); doc.roundedRect(x, y, bw, 21, 2, 2, 'F');
+    fc(C.gris); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.2); track(b[0].toUpperCase(), x + 4, y + 7, 0.3);
+    fc(b[2]); doc.setFontSize(12.5); doc.text(fm(b[1]), x + 4, y + 15.5);
+  });
+  y += 31;
+
+  const seccion = titulo => { need(20); fc(C.terra); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); track(titulo.toUpperCase(), M, y, 0.6); doc.setDrawColor(...C.linea); doc.setLineWidth(0.3); doc.line(M, y + 2.2, W - M, y + 2.2); y += 7.5; };
+  const tabla = (cols, filas) => {
+    const rh = 6.6;
+    const cab = () => { doc.setFillColor(...C.terra); doc.rect(M, y, CW, 7, 'F'); fc(C.blanco); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); let x = M; cols.forEach(c => { if (c.h) track(c.h.toUpperCase(), c.a === 'r' ? x + c.w - 2.5 : x + 2.5, y + 4.7, 0.25, c.a === 'r' ? 'right' : 'left'); x += c.w; }); y += 7; };
+    need(7 + rh * Math.min(filas.length, 3)); cab();
+    filas.forEach((f, fi) => {
+      if (y + rh > H - 20) { doc.addPage(); y = 20; cab(); }
+      if (f.tot) { doc.setFillColor(...C.crema); doc.rect(M, y, CW, rh, 'F'); }
+      else if (fi % 2) { doc.setFillColor(...C.zebra); doc.rect(M, y, CW, rh, 'F'); }
+      doc.setFont('helvetica', f.tot ? 'bold' : 'normal'); doc.setFontSize(8);
+      let x = M;
+      cols.forEach((c, ci) => {
+        const v = f.c[ci];
+        if (v && typeof v === 'object') {
+          doc.setFillColor(...C.linea); doc.rect(x + 2.5, y + 2.4, c.w - 5, 1.8, 'F');
+          doc.setFillColor(...C.terra); doc.rect(x + 2.5, y + 2.4, Math.max(0.4, (c.w - 5) * v.bar), 1.8, 'F');
+        } else {
+          let s = String(v ?? ''); const mw = c.w - 5;
+          if (doc.getTextWidth(s) > mw) { while (s.length > 1 && doc.getTextWidth(s + '…') > mw) s = s.slice(0, -1); s += '…'; }
+          fc((f.col && f.col[ci]) || C.tinta);
+          doc.text(s, c.a === 'r' ? x + c.w - 2.5 : x + 2.5, y + 4.5, {align: c.a === 'r' ? 'right' : 'left'});
+        }
+        x += c.w;
+      });
+      y += rh;
+    });
+    doc.setDrawColor(...C.linea); doc.setLineWidth(0.3); doc.line(M, y, W - M, y);
+    y += 10;
+  };
+
+  // Monotributo
+  if (P.tipo === 'monotributista') {
+    const f = fact12(hasta);
+    seccion('Monotributo');
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); fc(C.tinta);
+    doc.text(`Facturación de los últimos 12 meses (${ymShort(ymAdd(hasta, -11))} a ${ymShort(hasta)}): `, M, y);
+    doc.setFont('helvetica', 'bold'); doc.text(fm(f), W - M, y, {align: 'right'}); y += 5.5;
+    if (P.tope > 0) {
+      const pct = f / P.tope * 100;
+      doc.setFont('helvetica', 'normal'); fc(C.gris);
+      doc.text(`Tope anual informado${P.categoria ? ' (categoría ' + P.categoria + ')' : ''}: ${fm(P.tope)}`, M, y);
+      fc(pct >= 80 ? C.rojo : C.tinta); doc.setFont('helvetica', 'bold'); doc.text(`${pct.toFixed(1).replace('.', ',')} % utilizado`, W - M, y, {align: 'right'}); y += 3.5;
+      doc.setFillColor(...C.linea); doc.roundedRect(M, y, CW, 2.6, 1.3, 1.3, 'F');
+      doc.setFillColor(...(pct >= 80 ? C.rojo : C.terra)); doc.roundedRect(M, y, Math.max(2.6, CW * Math.min(1, pct / 100)), 2.6, 1.3, 1.3, 'F');
+      y += 6;
+    }
+    y += 6;
+  }
+
+  // Flujo mensual
+  if (meses.length > 1) {
+    seccion('Flujo de fondos mensual');
+    let acum = 0;
+    const filas = meses.map(ym => { const x = totales(movsDe(ym, ym)); acum = r2(acum + x.s); return {c: [ymName(ym), fm(x.i), fm(x.g), fm(x.s), fm(acum)], col: [null, null, null, x.s < 0 ? C.rojo : null, acum < 0 ? C.rojo : null]}; });
+    filas.push({tot: true, c: ['Total', fm(t.i), fm(t.g), fm(t.s), ''], col: [null, null, null, t.s < 0 ? C.rojo : null]});
+    tabla([{h: 'Mes', w: 38}, {h: 'Ingresos', w: 35, a: 'r'}, {h: 'Gastos', w: 35, a: 'r'}, {h: 'Saldo', w: 35, a: 'r'}, {h: 'Acumulado', w: 35, a: 'r'}], filas);
+  }
+
+  // Por categoría
+  const bloqueCat = (titulo, tipo, total) => {
+    const pc = porCat(list, tipo); if (!pc.length) return;
+    seccion(titulo);
+    const filas = pc.map(c => ({c: [catName(c.c), fm(c.v), (total ? c.v / total * 100 : 0).toFixed(1).replace('.', ',') + ' %', {bar: total ? c.v / pc[0].v : 0}]}));
+    filas.push({tot: true, c: ['Total', fm(total), '100 %', '']});
+    tabla([{h: 'Categoría', w: 62}, {h: 'Total', w: 38, a: 'r'}, {h: '%', w: 22, a: 'r'}, {h: '', w: 56}], filas);
+  };
+  bloqueCat('Gastos por categoría', 'out', t.g);
+  bloqueCat('Ingresos por categoría', 'in', t.i);
+
+  // Detalle
+  if (conDetalle && list.length) {
+    seccion('Detalle de movimientos');
+    tabla([{h: 'Fecha', w: 22}, {h: 'Categoría', w: 40}, {h: 'Detalle', w: 64}, {h: 'Ingreso', w: 26, a: 'r'}, {h: 'Gasto', w: 26, a: 'r'}],
+      ordenar(list, true).map(m => ({c: [dmy(m.fecha), catName(m.cat), m.nota || '', m.tipo === 'in' ? fm(m.monto) : '', m.tipo === 'out' ? fm(m.monto) : ''], col: [null, null, null, C.verde, null]})));
+  }
+
+  need(14);
+  doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); fc(C.gris);
+  doc.text(doc.splitTextToSize('Montos en pesos argentinos, según lo registrado por la persona en la app Mi Flujo. Este informe es una herramienta de organización personal y no reemplaza la documentación respaldatoria.', CW), M, y);
+
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i);
+    if (i > 1) { doc.setFillColor(...C.terra); doc.rect(0, 0, W, 5, 'F'); }
+    doc.setDrawColor(...C.linea); doc.setLineWidth(0.3); doc.line(M, H - 13, W - M, H - 13);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7); fc(C.gris);
+    track(`${CONTADORA.nombre} · ${CONTADORA.titulo}`.toUpperCase(), M, H - 8.5, 0.35);
+    const contacto = [CONTADORA.telefono && 'WhatsApp ' + CONTADORA.telefono, CONTADORA.email].filter(Boolean).join('  ·  ');
+    if (contacto) doc.text(contacto, M, H - 5);
+    doc.text((P.nombre ? P.nombre + '  ·  ' : '') + `Página ${i} de ${n}`, W - M, H - 8.5, {align: 'right'});
+  }
+  return doc.output('blob');
+}
+const nombreArchivo = (a, b) => `Flujo de fondos ${(DB.perfil.nombre || 'informe').replace(/[^\p{L}\p{N} _.-]/gu, '').trim()} ${a === b ? a : a + ' a ' + b}`;
+async function compartir(file, texto) {
+  try {
+    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: file.name, text: texto}); return 'share'; }
+  } catch (e) { if (e && e.name === 'AbortError') return 'abort'; }
+  const url = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return 'download';
+}
+async function generarPDF() {
+  if (!window.jspdf) { toast('No se pudo cargar el generador de PDF'); return; }
+  const [a, b] = rangoInforme();
+  const file = new File([crearPDF(a, b, informe.detalle)], nombreArchivo(a, b) + '.pdf', {type: 'application/pdf'});
+  const r = await compartir(file, `Hola, ${CONTADORA.nombre.split(' ')[0]}! Te paso mi informe de flujo de fondos de ${periodoTxt(a, b).toLowerCase()}.`);
+  if (r === 'download') toast('Informe descargado');
+}
+async function generarCSV() {
+  const [a, b] = rangoInforme();
+  const num = n => n.toFixed(2).replace('.', ',');
+  const filas = [['Fecha', 'Tipo', 'Categoría', 'Detalle', 'Ingreso', 'Gasto']].concat(
+    ordenar(movsDe(a, b), true).map(m => [dmy(m.fecha), m.tipo === 'in' ? 'Ingreso' : 'Gasto', catName(m.cat), m.nota || '', m.tipo === 'in' ? num(m.monto) : '', m.tipo === 'out' ? num(m.monto) : '']));
+  const csv = '﻿' + filas.map(f => f.map(c => { c = String(c); return /[;"\n\r]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';')).join('\r\n');
+  const r = await compartir(new File([csv], nombreArchivo(a, b) + '.csv', {type: 'text/csv'}), `Planilla de movimientos: ${periodoTxt(a, b).toLowerCase()}.`);
+  if (r === 'download') toast('Planilla descargada');
+}
+
+/* ===== Copias de seguridad ===== */
+async function backup() {
+  const data = JSON.stringify({app: 'bp-flujo', v: 2, pid: ST.activo, exportado: new Date().toISOString(), perfil: DB.perfil, movs: DB.movs});
+  const quien = (DB.perfil.nombre || '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim();
+  const r = await compartir(new File([data], `Copia Mi Flujo ${quien} ${hoyISO()}.json`.replace(/ +/g, ' '), {type: 'application/json'}), `Copia de seguridad de Mi Flujo${quien ? ' (' + quien + ')' : ''}`);
+  if (r !== 'abort') { DB.ultimaCopia = hoyISO(); persist(); }
+  if (r === 'download') toast('Copia descargada');
+}
+function restaurar(file) {
+  const fr = new FileReader();
+  fr.onload = async () => {
+    try {
+      const o = JSON.parse(fr.result);
+      if (!o || !o.perfil || !Array.isArray(o.movs)) throw 0;
+      const movs = o.movs.filter(m => m && (m.tipo === 'in' || m.tipo === 'out') && typeof m.monto === 'number' && m.monto > 0 && /^\d{4}-\d{2}-\d{2}$/.test(m.fecha))
+        .map(m => ({id: String(m.id || uid()), tipo: m.tipo, monto: r2(m.monto), cat: String(m.cat || ''), fecha: m.fecha, nota: String(m.nota || '').slice(0, 80), creado: +m.creado || 0}));
+      const p = o.perfil;
+      const data = {v: 1, perfil: {nombre: String(p.nombre || '').slice(0, 80), cuit: String(p.cuit || '').slice(0, 20), tipo: p.tipo === 'monotributista' ? 'monotributista' : 'asalariado', categoria: String(p.categoria || '').slice(0, 2), tope: +p.tope || 0}, movs};
+      const nombre = data.perfil.nombre || 'esta persona';
+      const pid = typeof o.pid === 'string' && /^[\w-]{4,40}$/.test(o.pid) ? o.pid : null;
+      if (pid && ST.personas[pid]) {
+        if (!(await confirmar('Reemplazar datos', `${nombre} ya está en este celular. ¿Reemplazar sus datos por los de la copia (${movs.length} movimientos)?`, 'Reemplazar', false))) return;
+        ST.personas[pid] = data; activar(pid); toast('Copia restaurada');
+      } else {
+        nuevaPersona(data, pid || uid()); toast(`Se agregó ${nombre} (${movs.length} movimientos)`);
+      }
+    } catch (e) { toast('Ese archivo no es una copia válida'); }
+  };
+  fr.readAsText(file);
+}
+
+/* ===== Datos de ejemplo ===== */
+function ejemplo() {
+  const h = ymOf(hoyISO()), hoy = hoyISO(), movs = [];
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const add = (tipo, cat, monto, fecha, nota) => movs.push({id: uid(), tipo, cat, monto: Math.round(monto / 100) * 100, fecha, nota, creado: Date.now() + movs.length});
+  for (let k = 11; k >= 0; k--) {
+    const ym = ymAdd(h, -k), f = Math.pow(1.022, 11 - k);
+    const d = n => `${ym}-${pad(n)}`;
+    add('in', 'facturacion', (1350000 + rnd() * 550000) * f, d(5), 'Facturas del mes');
+    if (rnd() > .6) add('in', 'otros_in', (80000 + rnd() * 120000) * f, d(18), 'Venta de usados');
+    add('out', 'vivienda', 470000 * f, d(3), 'Alquiler y expensas');
+    add('out', 'servicios', (95000 + rnd() * 40000) * f, d(10), 'Luz, gas e internet');
+    add('out', 'super', (290000 + rnd() * 120000) * f, d(8), 'Compras del mes');
+    add('out', 'transporte', (60000 + rnd() * 40000) * f, d(12), 'Combustible');
+    add('out', 'tarjeta', (150000 + rnd() * 200000) * f, d(15), 'Resumen de la tarjeta');
+    add('out', 'monotributo', 52000 * f, d(20), 'Cuota mensual');
+    if (rnd() > .4) add('out', 'salud', (40000 + rnd() * 60000) * f, d(22), 'Farmacia');
+    add('out', 'ocio', (50000 + rnd() * 90000) * f, d(25), 'Salidas');
+  }
+  return {v: 1, demo: true, perfil: {nombre: 'Cliente de ejemplo', cuit: '', tipo: 'monotributista', categoria: '', tope: 26000000}, movs: movs.filter(m => m.fecha <= hoy)};
+}
+
+/* ===== Confirmaciones (propias: los diálogos nativos se bloquean en algunos visores) ===== */
+function confirmar(titulo, texto, ok = 'Borrar', peligro = true) {
+  return new Promise(res => {
+    const d = document.createElement('div');
+    d.className = 'dlg-wrap';
+    d.innerHTML = `<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-p"><h3 id="dlg-t">${esc(titulo)}</h3><p id="dlg-p">${esc(texto)}</p>
+      <div class="dlg-b"><button class="btn ghost" data-dlg="0">Cancelar</button><button class="btn primary${peligro ? ' rojo' : ''}" data-dlg="1">${esc(ok)}</button></div></div>`;
+    const fin = v => { d.remove(); res(v); };
+    d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-dlg]'); if (b) fin(b.dataset.dlg === '1'); else if (e.target === d) fin(false); });
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fin(false); } });
+    document.body.appendChild(d);
+    d.querySelector('[data-dlg="0"]').focus();
+  });
+}
+
+/* ===== Mensajes ===== */
+let tt;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200); }
+
+/* ===== Eventos ===== */
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-sh]');
+  if (s && sh) {
+    const a = s.dataset.sh;
+    if (a === 'cerrar') cerrarSheet();
+    else if (a === 'tipo') { sh.tipo = s.dataset.v; pintarSheet(); }
+    else if (a === 'cat') { sh.cat = s.dataset.v; pintarSheet(); }
+    else if (a === 'guardar') guardarMov();
+    else if (a === 'borrar') {
+      const id = sh.id;
+      confirmar('Eliminar movimiento', '¿Seguro que querés eliminar este movimiento?', 'Eliminar').then(ok => {
+        if (!ok) return;
+        DB.movs = DB.movs.filter(x => x.id !== id); persist(); cerrarSheet(); render(); toast('Eliminado');
+      });
+    }
+    return;
+  }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  if (el.tagName === 'A') e.preventDefault();
+  const a = el.dataset.act;
+  switch (a) {
+    case 'tab': tab = el.dataset.tab; pTipo = null; render(); scrollTo(0, 0); break;
+    case 'mes': cur = ymAdd(cur, +el.dataset.d); render(); break;
+    case 'mes-hoy': cur = ymOf(hoyISO()); render(); break;
+    case 'ir-mes': cur = el.dataset.ym; tab = 'inicio'; render(); scrollTo(0, 0); break;
+    case 'nuevo': openSheet(null); break;
+    case 'edit': openSheet(DB.movs.find(m => m.id === el.dataset.id)); break;
+    case 'preset': informe.preset = el.dataset.v; render(); break;
+    case 'pdf': generarPDF(); break;
+    case 'csv': generarCSV(); break;
+    case 'p-tipo':
+      pTipo = el.dataset.v;
+      el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el));
+      $('#p-mono').hidden = pTipo !== 'monotributista';
+      break;
+    case 'guardar-perfil': {
+      const nombre = $('#p-nombre').value.trim();
+      if (!nombre) { toast('Escribí tu nombre'); return; }
+      Object.assign(DB.perfil, {nombre, cuit: $('#p-cuit').value.trim(), tipo: pTipo || DB.perfil.tipo});
+      if (DB.perfil.tipo === 'monotributista') { DB.perfil.categoria = $('#p-cat').value; const tp = parseMonto($('#p-tope').value); DB.perfil.tope = tp > 0 ? tp : 0; }
+      persist(); render(); toast('Datos guardados'); break;
+    }
+    case 'backup': backup(); break;
+    case 'restore': if (sh) cerrarSheet(); $('#f-restore').click(); break;
+    case 'personas': abrirPersonas(); break;
+    case 'activar': cerrarSheet(); if (el.dataset.id !== ST.activo) { activar(el.dataset.id); toast('Ahora estás en ' + (DB.perfil.nombre || 'esta persona')); } break;
+    case 'alta': if (sh) cerrarSheet(); irAlta(); break;
+    case 'o-cancelar': activar(prevActivo && ST.personas[prevActivo] ? prevActivo : personas()[0].id); break;
+    case 'borrar-persona': {
+      const n = DB.perfil.nombre || 'esta persona', id = ST.activo;
+      confirmar(`Borrar a ${n}`, 'Se borran sus movimientos de este celular. Si no guardaste una copia, no se pueden recuperar.', 'Borrar').then(ok => {
+        if (!ok || !ST.personas[id]) return;
+        delete ST.personas[id];
+        const resto = personas();
+        if (resto.length) activar(resto[0].id); else { ST.activo = null; DB = null; persist(); render(); }
+        toast(`Se borró ${n}`);
+      });
+      break;
+    }
+    case 'instalar': if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); } break;
+    case 'ocultar-inst': ST.ocultarInstalar = true; persist(); render(); break;
+    case 'o-tipo': oTipo = el.dataset.v; document.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b === el)); break;
+    case 'o-empezar': {
+      const nombre = $('#o-nombre').value.trim();
+      if (!nombre) { toast('Escribí tu nombre'); $('#o-nombre').focus(); return; }
+      nuevaPersona({v: 1, perfil: {nombre, cuit: '', tipo: oTipo, categoria: '', tope: 0}, movs: []});
+      try { navigator.storage?.persist?.(); } catch (e) {}
+      break;
+    }
+    case 'o-demo': nuevaPersona(ejemplo()); break;
+    case 'salir-demo': delete ST.personas[ST.activo]; ST.activo = null; DB = null; prevActivo = null; persist(); render(); scrollTo(0, 0); break;
+  }
+});
+document.addEventListener('input', e => { if (e.target.matches('input.num')) formatNumInput(e); });
+document.addEventListener('change', e => {
+  if (e.target.id === 'i-desde') { informe.desde = e.target.value; render(); }
+  else if (e.target.id === 'i-hasta') { informe.hasta = e.target.value; render(); }
+  else if (e.target.id === 'i-det') informe.detalle = e.target.checked;
+  else if (e.target.id === 'f-restore' && e.target.files[0]) { restaurar(e.target.files[0]); e.target.value = ''; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sh) cerrarSheet(); if (e.key === 'Enter' && sh && e.target.matches('#sh-monto,#sh-nota')) { e.preventDefault(); guardarMov(); } });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (DB && (tab === 'inicio' || tab === 'ajustes')) render(); });
+
+// Logo para el PDF
+fetch('img/logo-blanco.png').then(r => r.blob()).then(b => new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); })).then(d => { LOGO = d; }).catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+render();
+window.__flujo = {get DB() { return DB; }, get ST() { return ST; }, crearPDF};
+})();
+</script>
+</body>
+</html>
