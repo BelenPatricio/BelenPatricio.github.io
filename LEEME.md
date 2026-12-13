@@ -29,5 +29,5 @@ y mail cmbpatricio@gmail.com ya cargados. Aparecen en *Ajustes*, en
 El repositorio no contiene datos de nadie: cada cliente guarda lo suyo en su teléfono.
 
 ## Actualizar
-Cambiá los archivos y subí el número de `CACHE` en `sw.js` (por ejemplo `mi-flujo-v2`):
+Cambiá los archivos y subí el número de `CACHE` en `sw.js` (por ejemplo `mi-flujo-v4`):
 los celulares toman la versión nueva la próxima vez que abran la app. Los datos no se tocan.
