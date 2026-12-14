@@ -210,6 +210,8 @@ body.onb #nav{display:none}
 .dlg{background:var(--crema);border-radius:20px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .dlg h3{font-family:var(--serif);font-weight:500;font-size:23px;color:var(--terra);margin:0 0 8px;line-height:1.15}
 .dlg p{font-size:14px;line-height:1.5;margin:0 0 16px}
+.pasos{margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.5}
+.pasos li{margin-bottom:8px}
 .dlg-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dlg-b .btn{margin-top:0}
 .btn.rojo{background:var(--rojo)}
@@ -246,7 +248,7 @@ const CONTADORA = {
   matricula: 'Matrícula Leg.: 47245/0 T: 181 F: 234',
   consejo: 'CPCEPBA'
 };
-const VERSION = '1.3';
+const VERSION = '1.4';
 const KEY = 'bp-flujo-v2', KEY_V1 = 'bp-flujo-v1';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -427,10 +429,18 @@ function demoStrip() {
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 function instalarCard() {
-  if (standalone() || ST.ocultarInstalar || DB.demo) return '';
-  if (installEvt) return `<section class="card inst"><img src="icons/icon-192.png" alt=""><p><b>Instalá la app</b><br>Tenela en tu pantalla de inicio, como cualquier app.</p><button class="mini" data-act="instalar">Instalar</button><button class="x" data-act="ocultar-inst" aria-label="Ocultar">×</button></section>`;
-  if (isIOS()) return `<section class="card inst"><img src="icons/icon-192.png" alt=""><p><b>Instalala en tu iPhone</b><br>Tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.</p><button class="x" data-act="ocultar-inst" aria-label="Ocultar">×</button></section>`;
-  return '';
+  if (standalone() || ST.ocultarInstalar) return '';
+  return `<section class="card inst"><img src="icons/icon-192.png" alt=""><p><b>Agregá el ícono al inicio</b><br>Así entrás directo, como a cualquier app.</p><button class="mini" data-act="instalar">${installEvt ? 'Instalar' : 'Cómo'}</button><button class="x" data-act="ocultar-inst" aria-label="Ocultar">×</button></section>`;
+}
+function copiaCard() {
+  if (DB.demo || DB.movs.length < 10) return '';
+  const hoy = hoyISO();
+  if (DB.posponerCopia && DB.posponerCopia > hoy) return '';
+  const dias = DB.ultimaCopia ? Math.round((Date.parse(hoy) - Date.parse(DB.ultimaCopia)) / 86400000) : null;
+  if (dias !== null && dias <= 30) return '';
+  return `<section class="card"><span class="lbl">Copia de seguridad</span>
+    <p class="nota" style="margin-top:0">${dias === null ? 'Todavía no guardaste ninguna copia.' : `Hace ${dias} días que no guardás una copia.`} Tus datos viven sólo en este celular: guardá una copia y mandátela por WhatsApp o mail para no perderlos.</p>
+    <button class="btn primary" data-act="backup">Guardar copia</button><button class="btn texto" data-act="posponer-copia">Más tarde</button></section>`;
 }
 
 function vInicio() {
@@ -463,7 +473,7 @@ function vInicio() {
   return `<header class="top"><h1 class="sr">Inicio</h1>${topbar()}${mesSwitch()}
     <div class="saldo"><div class="lbl l-w">Saldo del mes</div><div class="big${t.s < 0 ? ' neg-w' : ''}">${fmt(t.s)}</div></div>
     <div class="io"><div><span class="lbl l-w">Ingresos</span><b>${fmt(t.i)}</b></div><div><span class="lbl l-w">Gastos</span><b>${fmt(t.g)}</b></div></div></header>
-    <main class="wrap">${demoStrip()}${instalarCard()}${mono}${catsHtml}<span class="lbl sec-t">Movimientos</span>${movs}</main>`;
+    <main class="wrap">${demoStrip()}${instalarCard()}${copiaCard()}${mono}${catsHtml}<span class="lbl sec-t">Movimientos</span>${movs}</main>`;
 }
 
 function chartSVG(data) {
@@ -565,7 +575,9 @@ function vAjustes() {
       </div>
       <button class="btn primary" data-act="guardar-perfil">Guardar cambios</button>
     </section>
-    ${installEvt && !standalone() ? `<section class="card"><span class="lbl">App</span><button class="btn primary" data-act="instalar">Instalar en este celular</button></section>` : ''}
+    <section class="card"><span class="lbl">Ícono en el inicio</span>${standalone()
+      ? '<p class="nota" style="margin-top:0">Ya la estás usando desde el ícono del inicio.</p>'
+      : '<p class="nota" style="margin-top:0">Agregá el ícono a la pantalla de inicio para entrar directo, como a cualquier app.</p><button class="btn primary" data-act="instalar">Agregar ícono al inicio</button>'}</section>
     <section class="card"><span class="lbl">Personas en este celular</span>
       <p class="nota" style="margin-top:0">Cada persona tiene sus propios movimientos e informes. ${personas().length === 1 ? 'Por ahora hay una sola.' : 'Hay ' + personas().length + ' cargadas.'}</p>
       <button class="btn primary" data-act="personas">Cambiar de persona</button>
@@ -600,6 +612,8 @@ function vBienvenida() {
     <button class="btn ghost" data-act="restore">Tengo una copia de seguridad</button>
     ${alta ? '<button class="btn texto" data-act="o-cancelar">Cancelar</button>' : ''}
     ${hayDemo ? '' : '<button class="btn texto" data-act="o-demo">Ver con datos de ejemplo</button>'}
+    ${!standalone() ? '<button class="btn texto" data-act="instalar">Agregar ícono al inicio</button>' : ''}
+    ${!standalone() && isIOS() ? '<p class="nota" style="text-align:center">En iPhone, agregá primero el ícono y entrá desde ahí: lo que cargues en Safari no pasa a la app del ícono.</p>' : ''}
     <p class="priv">Los datos quedan guardados sólo en este celular.</p>
   </div></div>`;
 }
@@ -875,7 +889,7 @@ async function backup() {
   const data = JSON.stringify({app: 'bp-flujo', v: 2, pid: ST.activo, exportado: new Date().toISOString(), perfil: DB.perfil, movs: DB.movs});
   const quien = limpioArchivo(DB.perfil.nombre);
   const r = await compartir(new File([data], `Copia Mi Flujo ${quien} ${hoyISO()}.json`.replace(/ +/g, ' '), {type: 'application/json'}), `Copia de seguridad de Mi Flujo${quien ? ' (' + quien + ')' : ''}`);
-  if (r !== 'abort') { DB.ultimaCopia = hoyISO(); persist(); }
+  if (r === 'share' || r === 'download') { DB.ultimaCopia = hoyISO(); DB.posponerCopia = ''; persist(); render(); }
   if (r === 'download') toast('Copia descargada');
 }
 function restaurar(file) {
@@ -940,6 +954,26 @@ function confirmar(titulo, texto, ok = 'Borrar', peligro = true) {
   });
 }
 
+function aviso(titulo, pasos) {
+  const d = document.createElement('div');
+  d.className = 'dlg-wrap';
+  d.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><h3 id="dlg-t">${esc(titulo)}</h3><ol class="pasos">${pasos.map(x => `<li>${x}</li>`).join('')}</ol><button class="btn primary" data-dlg="1">Entendido</button></div>`;
+  const fin = () => d.remove();
+  d.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-dlg]') || e.target === d) fin(); });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fin(); } });
+  document.body.appendChild(d); d.querySelector('[data-dlg]').focus();
+}
+async function instalar() {
+  if (installEvt) { const ev = installEvt; ev.prompt(); try { await ev.userChoice; } catch (e) {} installEvt = null; render(); return; }
+  const ua = navigator.userAgent;
+  let pasos;
+  if (/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\//i.test(ua)) pasos = ['Tocá el menú <b>⋮</b> de esta pantalla.', 'Elegí <b>Abrir en el navegador</b> (Chrome o Safari).', 'Ahí tocá de nuevo <b>Agregar ícono al inicio</b>.'];
+  else if (isIOS()) pasos = ['Abrí este link en <b>Safari</b>.', 'Tocá <b>Compartir</b> (el cuadrado con la flecha para arriba).', 'Elegí <b>Agregar a inicio</b> y tocá <b>Agregar</b>.', 'Entrá siempre desde el ícono: lo que cargues en Safari no pasa a la app del ícono.'];
+  else if (/SamsungBrowser/i.test(ua)) pasos = ['Tocá el menú <b>☰</b> abajo a la derecha.', 'Elegí <b>Agregar página a</b> → <b>Pantalla de inicio</b>.'];
+  else pasos = ['Tocá el menú <b>⋮</b> arriba a la derecha de Chrome.', 'Elegí <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.', 'Confirmá con <b>Instalar</b>.'];
+  aviso('Agregar ícono al inicio', pasos);
+}
+
 /* ===== Mensajes ===== */
 let tt;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200); }
@@ -999,7 +1033,8 @@ document.addEventListener('click', e => {
       });
       break;
     }
-    case 'instalar': if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); } break;
+    case 'instalar': instalar(); break;
+    case 'posponer-copia': { const d = new Date(); d.setDate(d.getDate() + 7); DB.posponerCopia = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; persist(); render(); break; }
     case 'ocultar-inst': ST.ocultarInstalar = true; persist(); render(); break;
     case 'o-empezar': {
       const nombre = $('#o-nombre').value.trim();
@@ -1036,7 +1071,8 @@ document.addEventListener('click', e => {   // en la vista previa, avisar si un 
   let w = null; try { w = window.open(a.href, '_blank'); } catch (_) {}
   if (w) { try { w.opener = null; } catch (_) {} } else toast('Desde la vista previa no se puede abrir este enlace.');
 }, true);
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (DB && (tab === 'inicio' || tab === 'ajustes')) render(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (DB && (tab === 'inicio' || tab === 'ajustes') && !sh) render(); });
+addEventListener('appinstalled', () => { installEvt = null; toast('Listo: ya tenés el ícono en el inicio'); });
 
 // Logo para el PDF
 fetch('img/logo-blanco.png').then(r => r.blob()).then(b => new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); })).then(d => { LOGO = d; }).catch(() => {});

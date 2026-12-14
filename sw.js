@@ -1,6 +1,6 @@
 // Mi Flujo · service worker: deja la app disponible sin conexión.
 // Al publicar una versión nueva, subí el número de CACHE.
-const CACHE = 'mi-flujo-v4';
+const CACHE = 'mi-flujo-v5';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './vendor/jspdf.umd.min.js',
   './fonts/montserrat-400.woff2', './fonts/montserrat-500.woff2', './fonts/montserrat-600.woff2', './fonts/montserrat-700.woff2',
