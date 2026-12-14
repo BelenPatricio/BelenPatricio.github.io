@@ -47,7 +47,7 @@ a{color:var(--terra)}
 /* Encabezado */
 .top{position:relative;overflow:hidden;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 28px 28px;
   background:radial-gradient(120% 90% at 100% 0%,#8A4639 0%,#70352D 52%,#5C2A23 100%)}
-.top::before{content:'';position:absolute;right:-46px;top:6px;width:240px;height:176px;background:url(img/monograma-blanco.png) no-repeat center/contain;opacity:.07;pointer-events:none}
+.top::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82%,320px);height:72%;max-height:230px;background:url(img/monograma-blanco.png) no-repeat center/contain;opacity:.06;pointer-events:none}
 .top>*{position:relative;max-width:528px;margin-left:auto;margin-right:auto}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mono-img{height:30px;display:block}
@@ -162,6 +162,8 @@ a{color:var(--terra)}
 .contadora{text-align:center}
 .c-logo{width:170px;margin:6px auto 6px;display:block}
 .contadora p{font-size:13px;color:var(--gris);line-height:1.5;margin:6px 0 6px}
+.contadora .mat{color:var(--tinta);font-size:12.5px;line-height:1.55;margin:2px 0 12px;letter-spacing:.01em}
+.contadora .mat b{font-weight:600;color:var(--terra)}
 .ver{text-align:center;font-size:11px;color:var(--gris);margin:18px 0 6px;letter-spacing:.1em}
 
 /* Navegación */
@@ -240,9 +242,11 @@ const CONTADORA = {
   instagram: 'belenpatricio.contadora',
   whatsapp: '5492494026025',     // formato internacional: 54 9 + área sin 0 + número sin 15
   telefono: '249 402-6025',      // cómo se muestra en el informe PDF
-  email: 'cmbpatricio@gmail.com'
+  email: 'cmbpatricio@gmail.com',
+  matricula: 'Matrícula Leg.: 47245/0 T: 181 F: 234',
+  consejo: 'CPCEPBA'
 };
-const VERSION = '1.2';
+const VERSION = '1.3';
 const KEY = 'bp-flujo-v2', KEY_V1 = 'bp-flujo-v1';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -377,21 +381,24 @@ let DB = ST.activo ? ST.personas[ST.activo] : null;
 let prevActivo = null;
 function persist() { if (DB && ST.activo) ST.personas[ST.activo] = DB; MEM = ST; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
 const personas = () => Object.entries(ST.personas).map(([id, d]) => ({id, d})).sort((a, b) => (a.d.perfil.nombre || '').localeCompare(b.d.perfil.nombre || '', 'es'));
-function activar(id) { if (!tiene(id)) id = Object.keys(ST.personas)[0] || null; ST.activo = id; DB = id ? ST.personas[id] : null; prevActivo = null; persist(); cur = ymOf(hoyISO()); tab = 'inicio'; pTipo = null; render(); scrollTo(0, 0); }
+function activar(id) { if (!tiene(id)) id = Object.keys(ST.personas)[0] || null; ST.activo = id; DB = id ? ST.personas[id] : null; prevActivo = null; persist(); cur = ymOf(hoyISO()); tab = 'inicio'; render(); scrollTo(0, 0); }
 function nuevaPersona(d, id = uid()) { ST.personas[id] = d; activar(id); }
-function irAlta() { prevActivo = ST.activo; ST.activo = null; DB = null; oTipo = 'asalariado'; render(); scrollTo(0, 0); }
+function irAlta() { prevActivo = ST.activo; ST.activo = null; DB = null; render(); scrollTo(0, 0); }
 
 let cur = ymOf(hoyISO());
 let tab = 'inicio';
 let informe = {preset: 'mes', desde: ymAdd(ymOf(hoyISO()), -2), hasta: ymOf(hoyISO()), detalle: true};
-let oTipo = 'asalariado';
-let pTipo = null;
 let installEvt = null;
 let LOGO = null;
 const LOGO_RATIO = 375 / 571;
 
-const perfilLetra = () => DB.perfil.tipo === 'monotributista' ? 'm' : 'a';
-const catsVisibles = tipo => CATS[tipo].filter(c => !c.p || c.p === perfilLetra());
+const catsVisibles = tipo => CATS[tipo];
+const DE_SUELDO = ['sueldo', 'aguinaldo', 'extras'], DE_MONO = ['facturacion', 'monotributo'];
+const usaMonotributo = d => (d.perfil.tope > 0) || d.movs.some(m => DE_MONO.includes(m.cat));
+function situacion(d) {
+  const s = d.movs.some(m => DE_SUELDO.includes(m.cat)), mo = usaMonotributo(d);
+  return s && mo ? 'Relación de dependencia y monotributo' : mo ? 'Monotributista' : s ? 'Relación de dependencia' : '';
+}
 function catName(id) { for (const t of ['in', 'out']) for (const c of CATS[t]) if (c.id === id) return c.n; return id || '—'; }
 function movsDe(a, b) { return DB.movs.filter(m => { const y = m.fecha.slice(0, 7); return y >= a && y <= b; }); }
 function totales(list) { let i = 0, g = 0; for (const m of list) { if (m.tipo === 'in') i += m.monto; else g += m.monto; } return {i: r2(i), g: r2(g), s: r2(i - g)}; }
@@ -429,7 +436,7 @@ function instalarCard() {
 function vInicio() {
   const list = movsDe(cur, cur), t = totales(list), P = DB.perfil;
   let mono = '';
-  if (P.tipo === 'monotributista') {
+  if (usaMonotributo(DB)) {
     const f = fact12(cur);
     if (P.tope > 0) {
       const pct = f / P.tope * 100;
@@ -544,19 +551,17 @@ function vInforme() {
 
 function vAjustes() {
   const P = DB.perfil;
-  if (!pTipo) pTipo = P.tipo;
   const cats = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'].map(c => `<option${P.categoria === c ? ' selected' : ''}>${c}</option>`).join('');
   return `<header class="top chico">${topbar()}<h1>Ajustes</h1><p class="sub">Tus datos, copias de seguridad y contacto.</p></header>
   <main class="wrap">${demoStrip()}
     <section class="card"><span class="lbl">Tus datos</span>
       <label class="campo"><span class="lbl">Nombre</span><input id="p-nombre" autocomplete="name" maxlength="60" value="${esc(P.nombre)}"></label>
       <label class="campo"><span class="lbl">CUIT / CUIL (opcional)</span><input id="p-cuit" inputmode="numeric" maxlength="20" value="${esc(P.cuit || '')}" placeholder="Ej: 20-12345678-9"></label>
-      <span class="lbl">Cómo trabajás</span>
-      <div class="seg"><button class="${pTipo === 'asalariado' ? 'on' : ''}" aria-pressed="${pTipo === 'asalariado'}" data-act="p-tipo" data-v="asalariado">Relación de dependencia</button><button class="${pTipo === 'monotributista' ? 'on' : ''}" aria-pressed="${pTipo === 'monotributista'}" data-act="p-tipo" data-v="monotributista">Monotributista</button></div>
-      <div id="p-mono"${pTipo === 'monotributista' ? '' : ' hidden'}>
+      <span class="lbl" style="display:block;margin:4px 0 4px">Si sos monotributista</span>
+      <p class="nota" style="margin:0 0 12px">Opcional. Con tu categoría y su tope anual te avisamos cuando tu facturación de los últimos 12 meses se acerca al límite.</p>
+      <div id="p-mono">
         <label class="campo"><span class="lbl">Categoría</span><select id="p-cat"><option value="">Sin indicar</option>${cats}</select></label>
         <label class="campo"><span class="lbl">Tope anual de facturación</span><input id="p-tope" class="num" inputmode="decimal" value="${montoInput(P.tope)}" placeholder="Consultalo con tu contadora"></label>
-        <p class="nota" style="margin-top:-4px">Lo usamos para avisarte cuando tu facturación de los últimos 12 meses se acerca al límite.</p>
       </div>
       <button class="btn primary" data-act="guardar-perfil">Guardar cambios</button>
     </section>
@@ -572,6 +577,7 @@ function vAjustes() {
       <button class="btn ghost" data-act="restore">Importar una copia</button>
     </section>
     <section class="card contadora"><img class="c-logo" src="img/logo-terra.png" alt="Belén Patricio · Contadora Pública">
+      <p class="mat"><b>${esc(CONTADORA.nombre)} | ${esc(CONTADORA.titulo)}</b>${CONTADORA.matricula ? '<br>' + esc(CONTADORA.matricula) : ''}${CONTADORA.consejo ? '<br>' + esc(CONTADORA.consejo) : ''}</p>
       <p>¿Dudas con tus números, tu categoría o tus impuestos? Escribile a tu contadora.</p>
       ${waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Mi Flujo y quería hacerte una consulta.`, 'Escribile por WhatsApp', 'btn primary')}
       ${CONTADORA.email ? `<a class="btn ghost" href="${mailLink()}">${esc(CONTADORA.email)}</a>` : ''}
@@ -590,11 +596,6 @@ function vBienvenida() {
     <p>Cada persona tiene sus propios movimientos e informes. Después pasás de una a otra tocando el nombre arriba a la derecha.</p>` : `<h1>Tu flujo de fondos,<br>simple.</h1>
     <p>Anotá lo que entra y lo que sale, mirá cómo vienen tus meses y mandale el informe a tu contadora con un toque.</p>`}
     <label class="campo"><span class="lbl">Tu nombre</span><input id="o-nombre" autocomplete="name" maxlength="60" placeholder="Nombre y apellido"></label>
-    <span class="lbl">¿Cómo trabajás?</span>
-    <div class="opciones">
-      <button class="opt${oTipo === 'asalariado' ? ' on' : ''}" aria-pressed="${oTipo === 'asalariado'}" data-act="o-tipo" data-v="asalariado"><b>En relación de dependencia</b><small>Cobro un sueldo</small></button>
-      <button class="opt${oTipo === 'monotributista' ? ' on' : ''}" aria-pressed="${oTipo === 'monotributista'}" data-act="o-tipo" data-v="monotributista"><b>Monotributista</b><small>Facturo por mi cuenta</small></button>
-    </div>
     <button class="btn primary" data-act="o-empezar">${alta ? 'Agregar' : 'Empezar'}</button>
     <button class="btn ghost" data-act="restore">Tengo una copia de seguridad</button>
     ${alta ? '<button class="btn texto" data-act="o-cancelar">Cancelar</button>' : ''}
@@ -632,8 +633,9 @@ function openSheet(m) {
     <div class="sh-h"><h2>${m ? 'Editar movimiento' : 'Nuevo movimiento'}</h2><button class="ib" data-sh="cerrar" aria-label="Cerrar">${ICON.x}</button></div>
     <div class="seg"><button data-sh="tipo" data-v="out">Gasto</button><button data-sh="tipo" data-v="in">Ingreso</button></div>
     <label class="monto"><span>$</span><input id="sh-monto" class="num" inputmode="decimal" placeholder="0" autocomplete="off" value="${m ? montoInput(m.monto) : ''}" aria-label="Monto"></label>
-    <span class="lbl">Categoría</span>
-    <div class="chips" id="sh-chips"></div>
+    <span class="lbl" id="sh-cat-lbl">¿En qué se fue?</span>
+    <p class="nota" id="sh-cat-ayuda" style="margin:4px 0 0" hidden></p>
+    <div class="chips" id="sh-chips" role="group" aria-labelledby="sh-cat-lbl"></div>
     <label class="campo"><span class="lbl">Fecha</span><input type="date" id="sh-fecha" min="2000-01-01" max="2099-12-31" value="${fecha}"></label>
     <label class="campo"><span class="lbl">Detalle (opcional)</span><input id="sh-nota" maxlength="80" placeholder="Ej: alquiler de diciembre" value="${esc(m?.nota || '')}"></label>
     <button class="btn primary" data-sh="guardar">Guardar</button>
@@ -646,6 +648,9 @@ function openSheet(m) {
 function pintarSheet() {
   const box = $('.sh'); if (!box) return;
   box.classList.toggle('in', sh.tipo === 'in');
+  $('#sh-cat-lbl').textContent = sh.tipo === 'in' ? '¿De dónde viene la plata?' : '¿En qué se fue?';
+  const ay = $('#sh-cat-ayuda'); ay.hidden = sh.tipo !== 'in';
+  ay.textContent = 'Sueldo, aguinaldo y extras si trabajás en relación de dependencia; Facturación si sos monotributista.';
   box.querySelectorAll('[data-sh="tipo"]').forEach(b => { b.classList.toggle('on', b.dataset.v === sh.tipo); b.setAttribute('aria-pressed', b.dataset.v === sh.tipo); });
   let lista = catsVisibles(sh.tipo);
   const todas = CATS[sh.tipo];
@@ -669,7 +674,7 @@ function abrirPersonas() {
     <p class="nota" style="margin:0 0 14px">Cada persona tiene sus propios movimientos e informes.</p>
     ${personas().map(({id, d}) => `<button class="mov per${id === ST.activo ? ' on' : ''}" aria-current="${id === ST.activo}" data-act="activar" data-id="${esc(id)}">
       <span class="ini">${esc((d.perfil.nombre || '?')[0].toUpperCase())}</span>
-      <span class="mt"><b>${esc(d.perfil.nombre || 'Sin nombre')}</b><small>${d.demo ? 'Datos de ejemplo' : d.perfil.tipo === 'monotributista' ? 'Monotributista' : 'Relación de dependencia'} · ${d.movs.length} movimiento${d.movs.length === 1 ? '' : 's'}</small></span>
+      <span class="mt"><b>${esc(d.perfil.nombre || 'Sin nombre')}</b><small>${d.demo ? 'Datos de ejemplo · ' : situacion(d) ? situacion(d) + ' · ' : ''}${d.movs.length} movimiento${d.movs.length === 1 ? '' : 's'}</small></span>
       ${id === ST.activo ? check : ''}</button>`).join('')}
     <button class="btn primary" data-act="alta">Agregar persona</button>
     <button class="btn ghost" data-act="restore">Importar una copia</button>
@@ -710,7 +715,7 @@ function crearPDF(desde, hasta, conDetalle) {
   const fc = c => doc.setTextColor(...c);
   const track = (s, x, y, cs, align) => { const w = doc.getTextWidth(s) + cs * (s.length - 1); const x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x; doc.text(s, x0, y, {charSpace: cs}); };
   let y = 0;
-  const need = h => { if (y + h > H - 20) { doc.addPage(); y = 20; } };
+  const need = h => { if (y + h > H - 23) { doc.addPage(); y = 20; } };
 
   // Encabezado
   doc.setFillColor(...C.terra); doc.rect(0, 0, W, 48, 'F');
@@ -721,7 +726,8 @@ function crearPDF(desde, hasta, conDetalle) {
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
   const cuitTxt = cuitPDF ? '  ·  CUIT/CUIL ' + cuitPDF : '';
   doc.text(fit(nomPDF || 'Sin nombre', 128 - doc.getTextWidth(cuitTxt)) + cuitTxt, W - M, 32, {align: 'right'});
-  doc.text(P.tipo === 'monotributista' ? 'Monotributista' + (catPDF ? '  ·  Categoría ' + catPDF : '') : 'Relación de dependencia', W - M, 37, {align: 'right'});
+  const sit = situacion(DB);
+  if (sit) doc.text(sit + (catPDF && usaMonotributo(DB) ? '  ·  Categoría ' + catPDF : ''), W - M, 37, {align: 'right'});
   doc.setFontSize(7.5); fc([236, 214, 207]); doc.text('Emitido el ' + dmy(hoyISO()), W - M, 42.5, {align: 'right'});
   y = 58;
 
@@ -742,7 +748,7 @@ function crearPDF(desde, hasta, conDetalle) {
     const cab = () => { doc.setFillColor(...C.terra); doc.rect(M, y, CW, 7, 'F'); fc(C.blanco); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); let x = M; cols.forEach(c => { if (c.h) track(c.h.toUpperCase(), c.a === 'r' ? x + c.w - 2.5 : x + 2.5, y + 4.7, 0.25, c.a === 'r' ? 'right' : 'left'); x += c.w; }); y += 7; };
     need(7 + rh * Math.min(filas.length, 3)); cab();
     filas.forEach((f, fi) => {
-      if (y + rh > H - 20) { doc.addPage(); y = 20; cab(); }
+      if (y + rh > H - 23) { doc.addPage(); y = 20; cab(); }
       if (f.tot) { doc.setFillColor(...C.crema); doc.rect(M, y, CW, rh, 'F'); }
       else if (fi % 2) { doc.setFillColor(...C.zebra); doc.rect(M, y, CW, rh, 'F'); }
       doc.setFont('helvetica', f.tot ? 'bold' : 'normal'); doc.setFontSize(8);
@@ -769,7 +775,7 @@ function crearPDF(desde, hasta, conDetalle) {
   };
 
   // Monotributo
-  if (P.tipo === 'monotributista') {
+  if (usaMonotributo(DB)) {
     const f = fact12(hasta);
     seccion('Monotributo');
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); fc(C.tinta);
@@ -822,13 +828,16 @@ function crearPDF(desde, hasta, conDetalle) {
   for (let i = 1; i <= n; i++) {
     doc.setPage(i);
     if (i > 1) { doc.setFillColor(...C.terra); doc.rect(0, 0, W, 5, 'F'); }
-    doc.setDrawColor(...C.linea); doc.setLineWidth(0.3); doc.line(M, H - 13, W - M, H - 13);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(7); fc(C.gris);
-    track(`${CONTADORA.nombre} · ${CONTADORA.titulo}`.toUpperCase(), M, H - 8.5, 0.35);
-    const contacto = [CONTADORA.telefono && 'WhatsApp ' + CONTADORA.telefono, CONTADORA.email].filter(Boolean).join('  ·  ');
-    if (contacto) doc.text(contacto, M, H - 5);
+    doc.setDrawColor(...C.linea); doc.setLineWidth(0.3); doc.line(M, H - 17, W - M, H - 17);
+    doc.setFontSize(7.2); doc.setFont('helvetica', 'bold'); fc(C.terra);
+    doc.text(`${CONTADORA.nombre} | ${CONTADORA.titulo}`, M, H - 12.5);
+    doc.setFont('helvetica', 'normal'); fc(C.gris);
+    if (CONTADORA.matricula) doc.text(CONTADORA.matricula, M, H - 9);
+    if (CONTADORA.consejo) doc.text(CONTADORA.consejo, M, H - 5.5);
     const pag = `Página ${i} de ${n}`;
-    doc.text((nomPDF ? fit(nomPDF, 100 - doc.getTextWidth('  ·  ' + pag)) + '  ·  ' : '') + pag, W - M, H - 8.5, {align: 'right'});
+    doc.text((nomPDF ? fit(nomPDF, 95 - doc.getTextWidth('  ·  ' + pag)) + '  ·  ' : '') + pag, W - M, H - 12.5, {align: 'right'});
+    if (CONTADORA.telefono) doc.text('WhatsApp ' + CONTADORA.telefono, W - M, H - 9, {align: 'right'});
+    if (CONTADORA.email) doc.text(CONTADORA.email, W - M, H - 5.5, {align: 'right'});
   }
   return doc.output('blob');
 }
@@ -913,7 +922,7 @@ function ejemplo() {
     if (rnd() > .4) add('out', 'salud', (40000 + rnd() * 60000) * f, d(22), 'Farmacia');
     add('out', 'ocio', (50000 + rnd() * 90000) * f, d(25), 'Salidas');
   }
-  return {v: 1, demo: true, perfil: {nombre: 'Cliente de ejemplo', cuit: '', tipo: 'monotributista', categoria: '', tope: 26000000}, movs: movs.filter(m => m.fecha <= hoy)};
+  return {v: 1, demo: true, perfil: {nombre: 'Cliente de ejemplo', cuit: '', categoria: '', tope: 26000000}, movs: movs.filter(m => m.fecha <= hoy)};
 }
 
 /* ===== Confirmaciones (propias: los diálogos nativos se bloquean en algunos visores) ===== */
@@ -957,7 +966,7 @@ document.addEventListener('click', e => {
   if (el.tagName === 'A') e.preventDefault();
   const a = el.dataset.act;
   switch (a) {
-    case 'tab': tab = el.dataset.tab; pTipo = null; render(); scrollTo(0, 0); break;
+    case 'tab': tab = el.dataset.tab; render(); scrollTo(0, 0); break;
     case 'mes': cur = ymAdd(cur, +el.dataset.d); render(); break;
     case 'mes-hoy': cur = ymOf(hoyISO()); render(); break;
     case 'ir-mes': cur = el.dataset.ym; tab = 'inicio'; render(); scrollTo(0, 0); break;
@@ -966,16 +975,11 @@ document.addEventListener('click', e => {
     case 'preset': informe.preset = el.dataset.v; render(); break;
     case 'pdf': generarPDF(); break;
     case 'csv': generarCSV(); break;
-    case 'p-tipo':
-      pTipo = el.dataset.v;
-      el.parentNode.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); });
-      $('#p-mono').hidden = pTipo !== 'monotributista';
-      break;
     case 'guardar-perfil': {
       const nombre = $('#p-nombre').value.trim();
       if (!nombre) { toast('Escribí tu nombre'); return; }
-      Object.assign(DB.perfil, {nombre: cortar(nombre, 60), cuit: cortar($('#p-cuit').value.trim(), 20), tipo: pTipo || DB.perfil.tipo});
-      if (DB.perfil.tipo === 'monotributista') { DB.perfil.categoria = $('#p-cat').value; const tp = parseMonto($('#p-tope').value); DB.perfil.tope = tp > 0 && tp <= MAX_MONTO ? tp : 0; }
+      Object.assign(DB.perfil, {nombre: cortar(nombre, 60), cuit: cortar($('#p-cuit').value.trim(), 20)});
+      { DB.perfil.categoria = $('#p-cat').value; const tp = parseMonto($('#p-tope').value); DB.perfil.tope = tp > 0 && tp <= MAX_MONTO ? tp : 0; }
       persist(); render(); toast('Datos guardados'); break;
     }
     case 'backup': backup(); break;
@@ -997,11 +1001,10 @@ document.addEventListener('click', e => {
     }
     case 'instalar': if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); } break;
     case 'ocultar-inst': ST.ocultarInstalar = true; persist(); render(); break;
-    case 'o-tipo': oTipo = el.dataset.v; document.querySelectorAll('.opt').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); break;
     case 'o-empezar': {
       const nombre = $('#o-nombre').value.trim();
       if (!nombre) { toast('Escribí tu nombre'); $('#o-nombre').focus(); return; }
-      nuevaPersona({v: 1, perfil: {nombre: cortar(nombre, 60), cuit: '', tipo: oTipo, categoria: '', tope: 0}, movs: []});
+      nuevaPersona({v: 1, perfil: {nombre: cortar(nombre, 60), cuit: '', categoria: '', tope: 0}, movs: []});
       try { navigator.storage?.persist?.()?.catch?.(() => {}); } catch (e) {}
       break;
     }
