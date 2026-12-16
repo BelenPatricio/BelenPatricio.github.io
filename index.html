@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Mi Flujo · Belén Patricio Contadora Pública</title>
+<title>Flujo de Fondos · Belén Patricio Contadora Pública</title>
 <meta name="description" content="Flujo de fondos simple para asalariados y monotributistas.">
 <meta name="theme-color" content="#70352D">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mi Flujo">
+<meta name="apple-mobile-web-app-title" content="Flujo de Fondos">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 @font-face{font-family:'Montserrat';font-weight:400;font-display:swap;src:url(fonts/montserrat-400.woff2) format('woff2')}
@@ -248,7 +248,7 @@ const CONTADORA = {
   matricula: 'Matrícula Leg.: 47245/0 T: 181 F: 234',
   consejo: 'CPCEPBA'
 };
-const VERSION = '1.4';
+const VERSION = '1.5';
 const KEY = 'bp-flujo-v2', KEY_V1 = 'bp-flujo-v1';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -413,7 +413,7 @@ const fact12 = ym => r2(movsDe(ymAdd(ym, -11), ym).filter(m => m.tipo === 'in' &
 const ordenar = (l, asc) => [...l].sort((a, b) => (asc ? 1 : -1) * (a.fecha.localeCompare(b.fecha) || (a.creado || 0) - (b.creado || 0)));
 const waLink = texto => `https://wa.me/${CONTADORA.whatsapp}?text=${encodeURIComponent(texto)}`;
 const waBoton = (texto, etiqueta, clase = 'btn ghost') => CONTADORA.whatsapp ? `<a class="${clase}" href="${waLink(texto)}" target="_blank" rel="noopener">${ICON.wa}${etiqueta}</a>` : '';
-const mailLink = () => `mailto:${CONTADORA.email}?subject=${encodeURIComponent('Consulta desde Mi Flujo')}`;
+const mailLink = () => `mailto:${CONTADORA.email}?subject=${encodeURIComponent('Consulta desde Flujo de Fondos')}`;
 const nombreCorto = () => (DB.perfil.nombre || '').trim().split(/\s+/)[0] || '';
 
 /* ===== Vistas ===== */
@@ -421,7 +421,7 @@ function mesSwitch(clase = '') {
   return `<div class="mes-sw ${clase}"><button class="ib" data-act="mes" data-d="-1" aria-label="Mes anterior">${ICON.izq}</button><button class="mes-t" data-act="mes-hoy">${ymName(cur)}</button><button class="ib" data-act="mes" data-d="1" aria-label="Mes siguiente">${ICON.der}</button></div>`;
 }
 function topbar() {
-  return `<div class="topbar"><img class="mono-img" src="img/monograma-blanco.png" alt="Belén Patricio"><button class="quien" data-act="personas" aria-label="Cambiar de persona"><span>${DB.demo ? 'Ejemplo' : esc(nombreCorto() || 'Mi flujo')}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></div>`;
+  return `<div class="topbar"><img class="mono-img" src="img/monograma-blanco.png" alt="Belén Patricio"><button class="quien" data-act="personas" aria-label="Cambiar de persona"><span>${DB.demo ? 'Ejemplo' : esc(nombreCorto() || 'Flujo de Fondos')}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></div>`;
 }
 function demoStrip() {
   return (GUARDA ? '' : `<div class="demo-strip"><span>Vista previa: lo que cargues se pierde al cerrar. Para usarla de verdad, abrila desde su link.</span></div>`) + (DB.demo ? `<div class="demo-strip"><span>Estás viendo datos de ejemplo</span><button data-act="salir-demo">Usar mis datos</button></div>` : '');
@@ -455,7 +455,7 @@ function vInicio() {
         : `Te quedan ${fmt(Math.max(0, P.tope - f))} hasta el tope${P.categoria ? ' de la categoría ' + esc(P.categoria) : ''}.`;
       mono = `<section class="card${pct >= 80 ? ' alerta' : ''}"><span class="lbl">Facturación · últimos 12 meses</span>
         <div class="mono-n"><span class="serif">${fmt(f)}</span><small>de ${fmt(P.tope)} · ${pct.toFixed(0)}%</small></div>
-        <div class="barra"><i style="width:${Math.min(100, pct).toFixed(1)}%"></i></div><p class="nota">${msg}</p>${pct >= 80 ? waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Mi Flujo y estoy cerca del tope de mi categoría de monotributo. ¿Lo podemos revisar?`, 'Consultar por WhatsApp') : ''}</section>`;
+        <div class="barra"><i style="width:${Math.min(100, pct).toFixed(1)}%"></i></div><p class="nota">${msg}</p>${pct >= 80 ? waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Flujo de Fondos y estoy cerca del tope de mi categoría de monotributo. ¿Lo podemos revisar?`, 'Consultar por WhatsApp') : ''}</section>`;
     } else {
       mono = `<section class="card"><span class="lbl">Facturación · últimos 12 meses</span><div class="mono-n"><span class="serif">${fmt(f)}</span></div>
         <p class="nota">Cargá el tope anual de tu categoría en <a href="#" data-act="tab" data-tab="ajustes">Ajustes</a> y te avisamos cuando te acerques.</p></section>`;
@@ -554,7 +554,7 @@ function vInforme() {
       <button class="btn primary" data-act="pdf"${list.length ? '' : ' disabled style="opacity:.5"'}>${ICON.share}Generar PDF y enviar</button>
       <button class="btn ghost" data-act="csv"${list.length ? '' : ' disabled style="opacity:.5"'}>Planilla para Excel</button>
     </section>
-    ${CONTADORA.whatsapp ? `<section class="card"><span class="lbl">¿Querés una mano?</span><p class="nota" style="margin-top:0">${esc(CONTADORA.nombre)} puede revisar tus números y ayudarte a ordenar tus gastos, tu monotributo o tus impuestos.</p>${waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Mi Flujo y quería hacerte una consulta.`, 'Escribile por WhatsApp', 'btn primary')}${CONTADORA.email ? `<a class="btn ghost" href="${mailLink()}">Mandale un mail</a>` : ''}</section>` : ''}
+    ${CONTADORA.whatsapp ? `<section class="card"><span class="lbl">¿Querés una mano?</span><p class="nota" style="margin-top:0">${esc(CONTADORA.nombre)} puede revisar tus números y ayudarte a ordenar tus gastos, tu monotributo o tus impuestos.</p>${waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Flujo de Fondos y quería hacerte una consulta.`, 'Escribile por WhatsApp', 'btn primary')}${CONTADORA.email ? `<a class="btn ghost" href="${mailLink()}">Mandale un mail</a>` : ''}</section>` : ''}
     <div class="priv-n">${ICON.lock}<span>El informe se arma en tu celular. Tus datos no se suben a ningún servidor: sólo los ve quien reciba el archivo.</span></div>
   </main>`;
 }
@@ -591,12 +591,12 @@ function vAjustes() {
     <section class="card contadora"><img class="c-logo" src="img/logo-terra.png" alt="Belén Patricio · Contadora Pública">
       <p class="mat"><b>${esc(CONTADORA.nombre)} | ${esc(CONTADORA.titulo)}</b>${CONTADORA.matricula ? '<br>' + esc(CONTADORA.matricula) : ''}${CONTADORA.consejo ? '<br>' + esc(CONTADORA.consejo) : ''}</p>
       <p>¿Dudas con tus números, tu categoría o tus impuestos? Escribile a tu contadora.</p>
-      ${waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Mi Flujo y quería hacerte una consulta.`, 'Escribile por WhatsApp', 'btn primary')}
+      ${waBoton(`Hola, ${CONTADORA.nombre.split(' ')[0]}! Uso la app Flujo de Fondos y quería hacerte una consulta.`, 'Escribile por WhatsApp', 'btn primary')}
       ${CONTADORA.email ? `<a class="btn ghost" href="${mailLink()}">${esc(CONTADORA.email)}</a>` : ''}
       ${CONTADORA.instagram ? `<a class="btn ghost" href="https://instagram.com/${CONTADORA.instagram}" target="_blank" rel="noopener">@${CONTADORA.instagram}</a>` : ''}
     </section>
     <button class="btn texto peligro" data-act="borrar-persona">Borrar a ${esc(P.nombre || 'esta persona')} de este celular</button>
-    <div class="ver">MI FLUJO · VERSIÓN ${VERSION}</div>
+    <div class="ver">FLUJO DE FONDOS · VERSIÓN ${VERSION}</div>
   </main>`;
 }
 
@@ -836,7 +836,7 @@ function crearPDF(desde, hasta, conDetalle) {
 
   need(8);
   doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); fc(C.gris);
-  doc.text(doc.splitTextToSize('Montos en pesos argentinos, según lo registrado por la persona en la app Mi Flujo. Este informe es una herramienta de organización personal y no reemplaza la documentación respaldatoria.', CW), M, y);
+  doc.text(doc.splitTextToSize('Montos en pesos argentinos, según lo registrado por la persona en la app Flujo de Fondos. Este informe es una herramienta de organización personal y no reemplaza la documentación respaldatoria.', CW), M, y);
 
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
@@ -888,7 +888,7 @@ async function generarCSV() {
 async function backup() {
   const data = JSON.stringify({app: 'bp-flujo', v: 2, pid: ST.activo, exportado: new Date().toISOString(), perfil: DB.perfil, movs: DB.movs});
   const quien = limpioArchivo(DB.perfil.nombre);
-  const r = await compartir(new File([data], `Copia Mi Flujo ${quien} ${hoyISO()}.json`.replace(/ +/g, ' '), {type: 'application/json'}), `Copia de seguridad de Mi Flujo${quien ? ' (' + quien + ')' : ''}`);
+  const r = await compartir(new File([data], `Copia Flujo de Fondos ${quien} ${hoyISO()}.json`.replace(/ +/g, ' '), {type: 'application/json'}), `Copia de seguridad de Flujo de Fondos${quien ? ' (' + quien + ')' : ''}`);
   if (r === 'share' || r === 'download') { DB.ultimaCopia = hoyISO(); DB.posponerCopia = ''; persist(); render(); }
   if (r === 'download') toast('Copia descargada');
 }

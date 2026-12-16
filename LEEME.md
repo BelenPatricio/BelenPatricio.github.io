@@ -1,4 +1,4 @@
-# Mi Flujo · Belén Patricio Contadora Pública
+# Flujo de Fondos · Belén Patricio Contadora Pública
 
 App de flujo de fondos para asalariados y monotributistas. Se instala en el celular
 (Android y iPhone) desde un link, funciona sin conexión y **los datos quedan sólo en el
@@ -29,5 +29,5 @@ y mail cmbpatricio@gmail.com ya cargados. Aparecen en *Ajustes*, en
 El repositorio no contiene datos de nadie: cada cliente guarda lo suyo en su teléfono.
 
 ## Actualizar
-Cambiá los archivos y subí el número de `CACHE` en `sw.js` (por ejemplo `mi-flujo-v4`):
+Cambiá los archivos y subí el número de `CACHE` en `sw.js` (por ejemplo `flujo-de-fondos-v7`):
 los celulares toman la versión nueva la próxima vez que abran la app. Los datos no se tocan.
